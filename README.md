@@ -76,4 +76,5 @@ Entrada con nombre + código personal. Firebase (Auth anónima + Firestore con r
 
 ## Avatares (v13)
 - **Trafisegurín** (cono con chaleco, casco, botas y lentes) reemplaza a Segurín en voz, preguntas, frases y mini-escenas. Se eliminó la tarjeta de manos / lengua de señas.
-- **Patito Quality** (`patito.js`): asistente animado que flota en pantalla, cambia de accesorio según la pestaña, parpadea, mueve el ala, brinca y da consejos en 6 idiomas; "cuac" sintetizado. Se activa/desactiva (y su sonido) en Perfil.
+- **Capacitación: EHS - QA - Inv. Mgmt - Whse Ops** (`capac.js`): 4 guías que se turnan (Trafisegurín, Búho Auditor, Cíclico, Andy), temas, mini quiz con números de NOM, escena entre áreas y voz del dispositivo. Patito Quality fue retirado.
+- **WMS BY Analizar lotes / WMS PrIME Analizar lotes** (`wms.js`): versión web de los dos macros de Excel. Sube el reporte, usa datos de apoyo ficticios o sube tu Excel con MasterData, Plantas y CodigoPlanta; todo corre en el dispositivo.

@@ -98,7 +98,7 @@ function avatar(k,w){w=w||110;const cls='cp-av cp-'+k;
  return `<svg class="${cls}" width="${w}" viewBox="-50 10 100 150" role="img" aria-label="Andy"><g class="bob"><ellipse cx="0" cy="152" rx="32" ry="4" fill="#0002"/><rect x="-38" y="32" width="76" height="92" rx="4" fill="#4A5560"/><rect x="-32" y="38" width="64" height="80" rx="2" fill="#B8C2CC"/><g stroke="#98A3AE" stroke-width="1.5"><line x1="-32" y1="52" x2="32" y2="52"/><line x1="-32" y1="66" x2="32" y2="66"/><line x1="-32" y1="80" x2="32" y2="80"/><line x1="-32" y1="94" x2="32" y2="94"/></g><circle cx="-11" cy="62" r="8" fill="#fff" stroke="#5A6A78" stroke-width="1.6"/><circle cx="11" cy="62" r="8" fill="#fff" stroke="#5A6A78" stroke-width="1.6"/><circle cx="-11" cy="63" r="3" fill="#222"/><circle cx="11" cy="63" r="3" fill="#222"/><path d="M-9 78 Q0 86 9 78" stroke="#333" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-26 34 Q0 8 26 34 Z" fill="#FFD21F"/><rect x="-28" y="32" width="56" height="5" rx="2.5" fill="#E0A800"/><polygon points="-38,96 -14,92 0,110 14,92 38,96 38,132 -38,132" fill="#C9E600" stroke="#8FA600"/><polygon points="-38,112 38,112 38,117 -38,117" fill="#E8E8E8"/><polygon points="-38,123 38,123 38,127 -38,127" fill="#E8E8E8"/><circle cx="-46" cy="112" r="8" fill="#fff" stroke="#999"/><circle cx="46" cy="112" r="8" fill="#fff" stroke="#999"/><rect x="-26" y="132" width="16" height="12" fill="#4A5560"/><rect x="10" y="132" width="16" height="12" fill="#4A5560"/><rect x="-32" y="144" width="26" height="10" rx="3" fill="${SK}"/><rect x="6" y="144" width="26" height="10" rx="3" fill="${SK}"/><rect x="-32" y="144" width="12" height="10" rx="3" fill="#B8BEC4"/><rect x="20" y="144" width="12" height="10" rx="3" fill="#B8BEC4"/></g></svg>`;}
 /* ---------------- estado ---------------- */
 let N=0;try{N=+(localStorage.getItem("wq:cp:n")||0)+1;localStorage.setItem("wq:cp:n",String(N));}catch(e){}
-const CP={g:N%4,q:{qa:0,inv:0,ops:0,sc:0},ans:{},sc:{i:0,play:false,tm:null,done:false},open:-1};
+const CP={cur:null,g:N%4,q:{qa:0,inv:0,ops:0,sc:0},ans:{},sc:{i:0,play:false,tm:null,done:false},open:-1};
 /* ---------------- voz (voz del dispositivo) ---------------- */
 const TAG={es:"es-MX",en:"en-US",de:"de-DE",pt:"pt-BR",fr:"fr-FR",zh:"zh-CN"};
 const PITCH={ehs:1.1,qa:0.8,inv:1.25,ops:0.9};
@@ -114,34 +114,96 @@ function quiz(k){const t=T(),qs=t.quizzes[k],i=CP.q[k];
  if(i>=qs.length){const sc=qs.filter((q,j)=>CP.ans[k+j]===q[2]).length;return `<div class="card center"><h2 class="sh"><i>?</i>${t.quiz}</h2><p style="font-size:18px;font-weight:700;margin:8px 0">${t.fin} · ${t.score}: ${sc}/${qs.length}</p><button type="button" class="btn pri" data-cp="qr:${k}">${t.again}</button></div>`;}
  const q=qs[i],a=CP.ans[k+i];
  return `<div class="card"><h2 class="sh"><i>?</i>${t.quiz} ${i+1}/${qs.length}</h2><p style="font-weight:600;margin:8px 0">${esc2(q[0])}</p>${q[1].map((o,j)=>{const done=a!==undefined,good=done&&j===q[2],bad=done&&j===a&&a!==q[2];return `<button type="button" class="btn ${good?"pri":""}" ${done?"disabled":""} data-cp="a:${k}:${i}:${j}" style="display:block;width:100%;text-align:left;margin:6px 0;${bad?"background:var(--erb);color:var(--er)":""}">${esc2(o)}${good?" ✓":bad?" ✗":""}</button>`;}).join("")}${a!==undefined?`<p style="margin:8px 0;${BUB}"><b>${a===q[2]?t.ok:t.no}</b> ${esc2(q[3])}</p><button type="button" class="btn pri" data-cp="qn:${k}">${t.next}</button>`:""}</div>`;}
-function scene(){const t=T(),S=t.scn,i=CP.sc.i,s=S[i],bg=["#f2a65a","#a5cc55","#8ecae6","#b79ad6","#f2a65a"][i%5];
- const q=t.sq,a=CP.ans.sq;
- return `<div class="card"><h2 class="sh"><i>▶</i>${t.scene}: ${esc2(t.sceneT)}</h2>
- <div style="background:${bg}33;border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;min-height:170px"><div style="flex:none">${avatar(s[0],86)}</div><div style="flex:1"><b style="font-size:12px" class="mu">${esc2(t.names[s[0]])} · ${esc2(t.areas[s[0]])}</b><div style="${BUB};margin-top:4px;background:var(--card)">${esc2(s[1])}</div></div></div>
- <div style="display:flex;gap:6px;justify-content:center;margin:10px 0">${S.map((x,j)=>`<span style="width:${j===i?22:8}px;height:8px;border-radius:99px;background:${j===i?"var(--pb)":"var(--bd)"}"></span>`).join("")}</div>
- <div class="row3" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="btn" data-cp="sp" ${i===0?"disabled":""}>${t.prev}</button><button type="button" class="btn pri" data-cp="spl">${CP.sc.play?"■ "+t.stop:"▶"}</button><button type="button" class="btn" data-cp="sn" ${i===S.length-1?"disabled":""}>${t.next}</button></div>
- <p style="font-weight:600;margin:12px 0 4px">${esc2(q[0])}</p>${q[1].map((o,j)=>{const done=a!==undefined,good=done&&j===q[2],bad=done&&j===a&&a!==q[2];return `<button type="button" class="btn ${good?"pri":""}" ${done?"disabled":""} data-cp="a:sq:0:${j}" style="display:block;width:100%;text-align:left;margin:5px 0;${bad?"background:var(--erb);color:var(--er)":""}">${esc2(o)}${good?" ✓":bad?" ✗":""}</button>`;}).join("")}${a!==undefined?`<p style="${BUB};margin-top:6px"><b>${a===q[2]?t.ok:t.no}</b> ${esc2(q[3])}</p>`:""}</div>`;}
+
+/* ---------------- parches de contenido (v16): estatus → QA, SLoc → Inv., BPA/BPM/BPD ---------------- */
+const PX={
+es:{hiQa:"Soy el Búho Auditor. Aseguro BPA, BPM y BPD y reviso normas, lotes, caducidades, estatus, desviaciones y CAPA.",hiInv:"Soy Cíclico. Cuido el conteo, los traspasos de SLoc y almacén, y que el inventario cuadre.",
+ bp:["BPA, BPM y BPD","QA asegura las buenas prácticas: BPA (almacenamiento), BPM (manufactura) y BPD (distribución). En medicamentos las cubre la NOM-059-SSA1-2015."],
+ st:["Estatus WMS vs ERP","QA revisa los cambios de estatus (Q/U/B) en WMS y ERP y valida que cuadren. Movimientos: 321 Q→U · 322 U→Q · 343 B→U · 344 U→B · 349 B→Q · 350 Q→B."],
+ i0:["Master Data","Código, descripción, familia y estatus por almacén. Inventarios la consulta y solicita cambios; el alta la hace el área de datos maestros. Códigos ficticios."],
+ i1:["Estatus Q / U / B","Q = Calidad, U = Libre, B = Bloqueado. Solo U se surte. QA valida que el estatus cuadre en WMS y ERP; Inventarios lo consulta."],
+ i2:["Cambios de SLoc y almacén","Inventarios hace los traspasos entre SLoc y entre almacenes (311 dentro de la planta, 301 entre plantas) y concilia WMS con ERP."],
+ q:[["Traspaso entre dos SLoc de la misma planta: ¿qué movimiento?","311 = entre SLoc de la misma planta."],["Traspaso de una planta a otra: ¿qué movimiento?","301 = entre plantas."],["¿Quién valida que el estatus cuadre entre WMS y ERP?","QA valida que el estatus cuadre en ambos sistemas."]]},
+en:{hiQa:"I'm the Audit Owl. I secure GSP, GMP and GDP and check standards, lots, expiry, status, deviations and CAPA.",hiInv:"I'm Cyclic. I watch counts, SLoc and warehouse transfers, and that inventory adds up.",
+ bp:["GSP, GMP and GDP","QA secures good practices: GSP (storage), GMP (manufacturing) and GDP (distribution). For medicines NOM-059-SSA1-2015 covers them."],
+ st:["WMS vs ERP status","QA reviews status changes (Q/U/B) in WMS and ERP and validates they match. Movements: 321 Q→U · 322 U→Q · 343 B→U · 344 U→B · 349 B→Q · 350 Q→B."],
+ i0:["Master Data","Code, description, family and status per warehouse. Inventory consults it and requests changes; set-up is done by the master data team. Fictitious codes."],
+ i1:["Status Q / U / B","Q = Quality, U = Unrestricted, B = Blocked. Only U is picked. QA validates the status matches in WMS and ERP; Inventory consults it."],
+ i2:["SLoc and warehouse changes","Inventory handles transfers between SLocs and between warehouses (311 within the plant, 301 between plants) and reconciles WMS with ERP."],
+ q:[["Transfer between two SLocs of the same plant: which movement?","311 = between SLocs of the same plant."],["Transfer from one plant to another: which movement?","301 = between plants."],["Who validates that status matches between WMS and ERP?","QA validates the status matches in both systems."]]},
+de:{hiQa:"Ich bin die Prüf-Eule. Ich sichere GSP, GMP und GDP und prüfe Normen, Chargen, Verfall, Status, Abweichungen und CAPA.",hiInv:"Ich bin Zyklo. Ich achte auf Zählung, SLoc- und Lagerumlagerungen und stimmenden Bestand.",
+ bp:["GSP, GMP und GDP","QA sichert die guten Praktiken: GSP (Lagerung), GMP (Herstellung) und GDP (Vertrieb). Bei Arzneimitteln deckt sie die NOM-059-SSA1-2015 ab."],
+ st:["Status WMS vs ERP","QA prüft Statusänderungen (Q/U/B) in WMS und ERP und validiert, dass sie übereinstimmen. Bewegungen: 321 Q→U · 322 U→Q · 343 B→U · 344 U→B · 349 B→Q · 350 Q→B."],
+ i0:["Stammdaten","Code, Beschreibung, Familie und Status je Lager. Das Bestandsteam nutzt sie und beantragt Änderungen; die Anlage macht das Stammdatenteam. Fiktive Codes."],
+ i1:["Status Q / U / B","Q = Qualität, U = Frei, B = Gesperrt. Nur U wird kommissioniert. QA validiert, dass der Status in WMS und ERP stimmt; das Bestandsteam liest ihn."],
+ i2:["SLoc- und Lagerwechsel","Das Bestandsteam macht Umlagerungen zwischen SLocs und Lagern (311 im Werk, 301 zwischen Werken) und gleicht WMS mit ERP ab."],
+ q:[["Umlagerung zwischen zwei SLocs desselben Werks: welche Bewegung?","311 = zwischen SLocs desselben Werks."],["Umlagerung von einem Werk in ein anderes: welche Bewegung?","301 = zwischen Werken."],["Wer validiert, dass der Status zwischen WMS und ERP übereinstimmt?","QA validiert, dass der Status in beiden Systemen stimmt."]]},
+pt:{hiQa:"Sou a Coruja Auditora. Garanto BPA, BPF e BPD e reviso normas, lotes, validades, status, desvios e CAPA.",hiInv:"Sou o Cíclico. Cuido da contagem, das transferências de SLoc e armazém e de o inventário bater.",
+ bp:["BPA, BPM e BPD","A QA garante as boas práticas: BPA (armazenagem), BPM (manufatura) e BPD (distribuição). Em medicamentos a NOM-059-SSA1-2015 as cobre."],
+ st:["Status WMS vs ERP","A QA revisa as mudanças de status (Q/U/B) no WMS e no ERP e valida que conferem. Movimentos: 321 Q→U · 322 U→Q · 343 B→U · 344 U→B · 349 B→Q · 350 Q→B."],
+ i0:["Master Data","Código, descrição, família e status por armazém. O Inventário consulta e solicita mudanças; o cadastro é da área de dados mestres. Códigos fictícios."],
+ i1:["Status Q / U / B","Q = Qualidade, U = Livre, B = Bloqueado. Só U é separado. A QA valida que o status confere no WMS e no ERP; o Inventário consulta."],
+ i2:["Mudanças de SLoc e armazém","O Inventário faz as transferências entre SLocs e armazéns (311 dentro da planta, 301 entre plantas) e concilia WMS com ERP."],
+ q:[["Transferência entre dois SLocs da mesma planta: qual movimento?","311 = entre SLocs da mesma planta."],["Transferência de uma planta para outra: qual movimento?","301 = entre plantas."],["Quem valida que o status confere entre WMS e ERP?","A QA valida que o status confere nos dois sistemas."]]},
+fr:{hiQa:"Je suis le Hibou Auditeur. J'assure BPS, BPF et BPD et je vérifie normes, lots, péremptions, statuts, écarts et CAPA.",hiInv:"Je suis Cyclique. Je surveille comptages, transferts de SLoc et d'entrepôt, et la justesse de l'inventaire.",
+ bp:["BPS, BPF et BPD","QA assure les bonnes pratiques : BPS (stockage), BPF (fabrication) et BPD (distribution). Pour les médicaments, la NOM-059-SSA1-2015 les couvre."],
+ st:["Statut WMS vs ERP","QA revoit les changements de statut (Q/U/B) dans WMS et ERP et valide leur cohérence. Mouvements : 321 Q→U · 322 U→Q · 343 B→U · 344 U→B · 349 B→Q · 350 Q→B."],
+ i0:["Données maîtres","Code, description, famille et statut par entrepôt. L'inventaire les consulte et demande des changements ; la création revient à l'équipe des données maîtres. Codes fictifs."],
+ i1:["Statut Q / U / B","Q = Qualité, U = Libre, B = Bloqué. Seul U est préparé. QA valide que le statut concorde dans WMS et ERP ; l'inventaire le consulte."],
+ i2:["Changements de SLoc et d'entrepôt","L'inventaire effectue les transferts entre SLoc et entre entrepôts (311 dans l'usine, 301 entre usines) et rapproche WMS et ERP."],
+ q:[["Transfert entre deux SLoc de la même usine : quel mouvement ?","311 = entre SLoc de la même usine."],["Transfert d'une usine à une autre : quel mouvement ?","301 = entre usines."],["Qui valide que le statut concorde entre WMS et ERP ?","QA valide que le statut concorde dans les deux systèmes."]]},
+zh:{hiQa:"我是稽核猫头鹰。我保证 BPA、BPM 和 BPD,并检查标准、批次、有效期、状态、偏差和 CAPA。",hiInv:"我是循环盘点。我负责盘点、SLoc 与仓库调拨,并确保库存准确。",
+ bp:["BPA、BPM 与 BPD","QA 保证良好规范:BPA(存储)、BPM(生产)和 BPD(分销)。药品方面由 NOM-059-SSA1-2015 涵盖。"],
+ st:["WMS 与 ERP 状态","QA 检查 WMS 和 ERP 中的状态变更(Q/U/B),并验证两者一致。移动类型:321 Q→U · 322 U→Q · 343 B→U · 344 U→B · 349 B→Q · 350 Q→B。"],
+ i0:["主数据","代码、描述、品类以及各仓库的状态。库存部门查询并申请变更;建档由主数据团队完成。代码为虚构。"],
+ i1:["状态 Q / U / B","Q = 质检,U = 可用,B = 冻结。只有 U 可以拣货。QA 验证 WMS 与 ERP 的状态一致;库存部门只查询。"],
+ i2:["SLoc 与仓库变更","库存部门负责 SLoc 之间及仓库之间的调拨(厂内 311,厂间 301),并对齐 WMS 与 ERP。"],
+ q:[["同一工厂两个 SLoc 之间的调拨:哪个移动类型?","311 = 同一工厂 SLoc 之间。"],["从一个工厂调到另一个工厂:哪个移动类型?","301 = 工厂之间。"],["谁来验证 WMS 与 ERP 的状态一致?","QA 验证两个系统的状态一致。"]]}
+};
+for(const l of Object.keys(C)){const p=PX[l],c=C[l];
+ c.hi.qa=p.hiQa;c.hi.inv=p.hiInv;c.cards.qa.splice(1,0,p.bp,p.st);
+ c.cards.inv[0]=p.i0;c.cards.inv[1]=p.i1;c.cards.inv[2]=p.i2;
+ const mv=c.quizzes.inv.slice(0,3);c.quizzes.qa=c.quizzes.qa.concat(mv);
+ const areas=["QA","Whse Ops","EHS"],nq=[[p.q[0][0],["311","301","321"],0,p.q[0][1]],[p.q[1][0],["301","311","343"],0,p.q[1][1]],[p.q[2][0],areas,0,p.q[2][1]]];
+ c.quizzes.inv.splice(0,3,...nq);}
+/* ---------------- 28 mini-escenas ---------------- */
+const SX={es:{h:"Mini-escenas con las demás áreas",tot:"en total (28 con las de Trafisegurín)",lead:"¿Qué área lidera la solución?",ehs0:"Trafisegurín tiene además sus 4 mini-escenas de seguridad arriba."},en:{h:"Mini-scenes with the other areas",tot:"in total (28 with Trafisegurín's)",lead:"Which area leads the solution?",ehs0:"Trafisegurín also has his 4 safety mini-scenes above."},de:{h:"Mini-Szenen mit den anderen Bereichen",tot:"insgesamt (28 mit denen von Trafisegurín)",lead:"Welcher Bereich führt die Lösung?",ehs0:"Trafisegurín hat oben außerdem seine 4 Sicherheits-Mini-Szenen."},pt:{h:"Minicenas com as outras áreas",tot:"no total (28 com as do Trafisegurín)",lead:"Qual área lidera a solução?",ehs0:"O Trafisegurín também tem suas 4 minicenas de segurança acima."},fr:{h:"Mini-scènes avec les autres domaines",tot:"au total (28 avec celles de Trafisegurín)",lead:"Quel domaine pilote la solution ?",ehs0:"Trafisegurín a aussi ses 4 mini-scènes de sécurité ci-dessus."},zh:{h:"与其他部门的迷你场景",tot:"共计(加上 Trafisegurín 的共 28 个)",lead:"哪个部门主导解决?",ehs0:"Trafisegurín 在上方还有他的 4 个安全迷你场景。"}};
+const META=[["ehs","ehs,ops,qa,inv","ehs"],["ehs","ehs,inv,ops,qa","ehs"],["ehs","ehs,ops,qa,inv","ehs"],["qa","qa,ehs,ops,inv","qa"],["qa","qa,inv,ops,qa","qa"],["qa","qa,inv,ops,qa","qa"],["qa","qa,ops,inv,ehs","qa"],["qa","qa,ops,inv,qa","qa"],["qa","qa,ops,ehs,qa","qa"],["qa","qa,ops,inv,qa","qa"],["inv","inv,ops,qa,inv","inv"],["inv","inv,qa,ops,inv","inv"],["inv","inv,ops,qa,inv","inv"],["inv","inv,ehs,ops,inv","ehs"],["inv","inv,qa,ops,inv","inv"],["inv","inv,ehs,qa,ops","qa"],["inv","inv,ops,inv,qa","inv"],["ops","ops,qa,inv,ops","qa"],["ops","ops,inv,qa,ops","qa"],["ops","ops,ehs,qa,ops","ehs"],["ops","ops,inv,ops,qa","inv"],["ops","ops,inv,qa,ops","inv"],["ops","ops,qa,inv,ops","qa"]];
+function scList(k){const t=T(),S=(window.CAPSCN&&(CAPSCN[LANG]||CAPSCN.en))||[],out=[];
+ if(k==="ops")out.push({id:"o1",title:t.sceneT,spk:t.scn.map(x=>x[0]),lines:t.scn.map(x=>x[1]),lead:"qa"});
+ META.forEach((m,i)=>{if(m[0]===k&&S[i])out.push({id:"s"+i,title:S[i][0],spk:m[1].split(","),lines:S[i].slice(1),lead:m[2]});});
+ return out;}
+function scene(k){const t=T(),x=SX[LANG]||SX.en,L=scList(k);if(!L.length)return "";
+ const cs=L.find(s=>s.id===CP.cur)||L[0],i=CP.sc.i<cs.lines.length?CP.sc.i:0,sp=cs.spk[i],bg=["#f2a65a","#a5cc55","#8ecae6","#b79ad6","#f2a65a"][i%5],a=CP.ans["sc"+cs.id];
+ const nOwn=L.length;
+ return `<div class="card"><h2 class="sh"><i>▶</i>${x.h}</h2><p class="mu" style="font-size:12px;margin:2px 0 8px">${nOwn} ${x.tot}</p>${k==="ehs"?`<p class="mu" style="font-size:12px;margin:0 0 8px">${esc2(x.ehs0)}</p>`:""}
+ <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${L.map((s,j)=>`<button type="button" class="chip ${s.id===cs.id?"on":""}" data-cp="sc:${s.id}" style="flex:1 1 46%;font-size:12px;padding:6px 8px;text-align:left;display:block;border:1px solid var(--bd)">${CP.ans["sc"+s.id]!==undefined?"✓ ":""}${j+1}. ${esc2(s.title)}</button>`).join("")}</div>
+ <div style="background:${bg}33;border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center;min-height:170px"><div style="flex:none">${avatar(sp,86)}</div><div style="flex:1"><b style="font-size:12px" class="mu">${esc2(t.names[sp])} · ${esc2(t.areas[sp])}</b><div style="${BUB};margin-top:4px;background:var(--card)">${esc2(cs.lines[i])}</div></div></div>
+ <div style="display:flex;gap:6px;justify-content:center;margin:10px 0">${cs.lines.map((y,j)=>`<span style="width:${j===i?22:8}px;height:8px;border-radius:99px;background:${j===i?"var(--pb)":"var(--bd)"}"></span>`).join("")}</div>
+ <div class="row3" style="grid-template-columns:1fr 1fr 1fr"><button type="button" class="btn" data-cp="sp" ${i===0?"disabled":""}>${t.prev}</button><button type="button" class="btn pri" data-cp="spl:${cs.id}">${CP.sc.play?"■ "+t.stop:"▶"}</button><button type="button" class="btn" data-cp="sn" ${i===cs.lines.length-1?"disabled":""}>${t.next}</button></div>
+ <p style="font-weight:600;margin:12px 0 4px">${esc2(x.lead)}</p><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">${G.map(g=>{const done=a!==undefined,good=done&&g===cs.lead,bad=done&&g===a&&a!==cs.lead;return `<button type="button" class="btn ${good?"pri":""}" ${done?"disabled":""} data-cp="sa:${cs.id}:${g}" style="${bad?"background:var(--erb);color:var(--er)":""}">${esc2(t.areas[g])}${good?" ✓":bad?" ✗":""}</button>`;}).join("")}</div>${a!==undefined?`<p style="${BUB};margin-top:6px"><b>${a===cs.lead?t.ok:t.no}</b> ${esc2(t.names[cs.lead])} · ${esc2(t.areas[cs.lead])}</p>`:""}</div>`;}
 function viewCap(){const t=T(),k=G[CP.g],nx=G[(CP.g+1)%4];
  let body;
  if(k==="ehs")body=`<div class="card" style="padding:10px 14px"><p class="mu" style="font-size:13px;margin:0">EHS · ${esc2(t.names.ehs)}</p></div>${ORIG()}`;
  else body=cards(k)+quiz(k);
- return chips()+head(k)+body+`<button type="button" class="btn pri" data-cp="g:${(CP.g+1)%4}" style="width:100%;display:flex;gap:10px;align-items:center;justify-content:center;margin-bottom:14px">${avatar(nx,30)}<span>${t.handoff} ${esc2(t.names[nx])} (${esc2(t.areas[nx])}) →</span></button>`+scene()+`<p class="mu" style="font-size:12px;margin:6px 4px 16px">${esc2(t.dis)}</p>`;}
+ return chips()+head(k)+body+`<button type="button" class="btn pri" data-cp="g:${(CP.g+1)%4}" style="width:100%;display:flex;gap:10px;align-items:center;justify-content:center;margin-bottom:14px">${avatar(nx,30)}<span>${t.handoff} ${esc2(t.names[nx])} (${esc2(t.areas[nx])}) →</span></button>`+scene(k)+`<p class="mu" style="font-size:12px;margin:6px 4px 16px">${esc2(t.dis)}</p>`;}
 window.viewSeg=viewCap;
-/* título y mosaico */
 const t0=T();TNAME.seg=t0.title;const tl=TILES.find(x=>x[0]==="seg");if(tl){tl[1]=t0.title;tl[2]=t0.sub;}
-/* ---------------- eventos ---------------- */
 function reR(){try{render();}catch(e){}}
+function curScene(){const L=scList(G[CP.g]);return L.find(s=>s.id===CP.cur)||L[0];}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-cp]");if(!b)return;const v=b.dataset.cp.split(":"),t=T();
- if(v[0]==="g"){hush();CP.g=+v[1];reR();}
+ if(v[0]==="g"){hush();CP.g=+v[1];CP.cur=null;CP.sc.i=0;reR();}
  else if(v[0]==="say"){say(t.hi[v[1]],v[1]);}
  else if(v[0]==="card"){const c=t.cards[v[1]][+v[2]];say(c[0]+". "+c[1],v[1]);}
- else if(v[0]==="a"){CP.ans[v[1]+(v[1]==="sq"?"":v[2])]=+v[3];if(v[1]==="sq")CP.ans.sq=+v[3];reR();}
+ else if(v[0]==="a"){CP.ans[v[1]+v[2]]=+v[3];reR();}
  else if(v[0]==="qn"){CP.q[v[1]]++;reR();}
- else if(v[0]==="qr"){CP.q[v[1]]=0;for(const k of Object.keys(CP.ans))if(k.indexOf(v[1])===0)delete CP.ans[k];reR();}
- else if(v[0]==="sn"){hush();CP.sc.i=Math.min(t.scn.length-1,CP.sc.i+1);reR();}
+ else if(v[0]==="qr"){CP.q[v[1]]=0;for(const k of Object.keys(CP.ans))if(k.indexOf(v[1])===0&&k.indexOf("sc")!==0)delete CP.ans[k];reR();}
+ else if(v[0]==="sc"){hush();CP.cur=v[1];CP.sc.i=0;reR();}
+ else if(v[0]==="sa"){CP.ans["sc"+v[1]]=v[2];reR();}
+ else if(v[0]==="sn"){hush();const cs=curScene();CP.sc.i=Math.min(cs.lines.length-1,CP.sc.i+1);reR();}
  else if(v[0]==="sp"){hush();CP.sc.i=Math.max(0,CP.sc.i-1);reR();}
- else if(v[0]==="spl"){if(CP.sc.play){hush();reR();return;}CP.sc.play=true;CP.sc.i=0;
-  const step=()=>{if(!CP.sc.play)return;reR();const s=t.scn[CP.sc.i];const next=()=>{if(!CP.sc.play)return;if(CP.sc.i<t.scn.length-1){CP.sc.tm=setTimeout(()=>{CP.sc.i++;step();},500);}else{CP.sc.play=false;reR();}};if(!say(s[1],s[0],next))setTimeout(next,2600);};step();}});
+ else if(v[0]==="spl"){if(CP.sc.play){hush();reR();return;}const cs=curScene();CP.sc.play=true;CP.sc.i=0;
+  const step=()=>{if(!CP.sc.play)return;reR();const sp=cs.spk[CP.sc.i],ln=cs.lines[CP.sc.i];const next=()=>{if(!CP.sc.play)return;if(CP.sc.i<cs.lines.length-1){CP.sc.tm=setTimeout(()=>{CP.sc.i++;step();},500);}else{CP.sc.play=false;reR();}};if(!say(ln,sp,next))setTimeout(next,2600);};step();}});
 window.capStop=hush;
 const st=document.createElement("style");st.textContent="@keyframes cpbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}.cp-av .bob{animation:cpbob 2.4s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.cp-av .bob{animation:none}}";document.head.appendChild(st);
 })();

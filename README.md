@@ -82,3 +82,5 @@ Entrada con nombre + código personal. Firebase (Auth anónima + Firestore con r
 - **Seguridad: STOP y BBS** (`stopbbs.js`): tarjeta STOP, lista de comportamientos BBS, tablero por site (Site A, B, C y Ext. A1), acciones abiertas con cierre, reconocimientos y descarga CSV. Datos de ejemplo ficticios que se guardan solo en el dispositivo (localStorage).
 
 - **Botón flotante** (`fab.js`): círculo arrastrable estilo AssistiveTouch de iPhone. Se pega al borde y al tocarlo abre un panel con Inicio, Atrás, Adelante, Arriba, STOP y Más. Guarda su posición en el dispositivo.
+
+- **Alertas de calidad** (`alertas.js`): captura por pasos que se van desplegando (site, familia, clasificación, modo de falla, severidad y estatus, ubicación estructurada, detalle y fotos), ciclo abierta/en revisión/contención/cerrada con vencimiento, tablero con reincidencia por ubicación y CSV. La tarjeta STOP y la lista BBS también se despliegan por pasos.

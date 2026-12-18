@@ -65,8 +65,9 @@ function seed(){const r=rng(20261218),pick=a=>a[Math.floor(r()*a.length)],obs=[]
 function load(){let d=LS.get(KEY,null);if(!d||!d.obs){d=seed();LS.set(KEY,d);}return d;}
 function save(d){LS.set(KEY,d);}
 /* ---------- estado de UI ---------- */
-const emptyForm=()=>({site:"a",area:0,shift:1,lt:0,loc:"",kind:null,cat:null,det:"",did:[],agree:"",anon:false,ph:[]});
-const emptyBbs=()=>({site:"a",area:0,shift:1,items:{},fb:false});
+const emptyForm=()=>({site:null,area:null,shift:null,lt:null,loc:"",kind:null,cat:null,det:"",did:[],agree:"",anon:false,ph:[]});
+const emptyBbs=()=>({site:null,area:null,shift:null,cat:null,items:{},fb:false});
+const AC=[[0,1,3,4,5,6,7],[0,1,2,4,5,6,7],[0,1,4,5,6,7],[0,1,3,4,5,6,7],[1,4,5,6,7],[0,3,4,5,7]];
 const S={tab:"stop",fs:"all",per:42,form:emptyForm(),bbs:emptyBbs(),err:"",msg:""};
 const sName=id=>(SITES.find(s=>s.id===id)||{n:id}).n;
 const inPer=(ts)=>NOW-ts<=S.per*DAY;
@@ -76,36 +77,39 @@ const pill=(on,attr,txt)=>`<button type="button" class="sbc ${on?"on":""}" ${att
 function siteBar(){const t=T();return `<div class="sbs">${pill(S.fs==="all","data-sb=\"fs:all\"",t.all)}${SITES.map(s=>pill(S.fs===s.id,`data-sb="fs:${s.id}"`,s.n)).join("")}</div>`;}
 function sel(id,opts,val){return `<select data-sbf="${id}">${opts.map((o,i)=>`<option value="${o[0]}" ${String(o[0])===String(val)?"selected":""}>${esc2(o[1])}</option>`).join("")}</select>`;}
 function lbl(x){return `<p class="sbl">${esc2(x)}</p>`;}
-function ctx(F,k){const t=T();return `<div class="sbg">
- <div>${lbl(t.site)}${sel(k+".site",SITES.map(s=>[s.id,s.n]),F.site)}</div>
- <div>${lbl(t.shift)}${sel(k+".shift",[[1,"1"],[2,"2"],[3,"3"]],F.shift)}</div>
- <div style="grid-column:1/-1">${lbl(t.area)}${sel(k+".area",t.AR.map((a,i)=>[i,a]),F.area)}</div></div>`;}
-function viewStop(){const t=T(),F=S.form;
- const kinds=t.K.map((k,i)=>["safe","act","cond"][i]);
- return `<div class="card"><h2 class="sh"><i>1</i>${esc2(t.t1)}</h2>
- ${ctx(F,"form")}
- <div class="sbg" style="margin-top:8px"><div>${lbl(t.lt)}${sel("form.lt",t.LT.map((a,i)=>[i,a]),F.lt)}</div><div>${lbl(t.loc)}<input data-sbf="form.loc" value="${esc2(F.loc)}" placeholder="${esc2(LOCP[F.lt])}"></div></div>
- ${lbl(t.kind)}<div class="sbw">${kinds.map((k,i)=>pill(F.kind===k,`data-sb="kind:${k}"`,t.K[i])).join("")}</div>
- ${lbl(t.cat)}<div class="sbw">${t.CT.map((c,i)=>pill(F.cat===i,`data-sb="cat:${i}"`,c)).join("")}</div>
- ${lbl(t.det)}<textarea data-sbf="form.det" rows="3" placeholder="${esc2(t.detP)}">${esc2(F.det)}</textarea>
- ${lbl(t.did)}<div class="sbw">${t.DD.map((c,i)=>pill(F.did.indexOf(i)>=0,`data-sb="did:${i}"`,c)).join("")}</div>
- ${lbl(t.agree)}<input data-sbf="form.agree" value="${esc2(F.agree)}" placeholder="${esc2(t.agreeP)}">
- <div class="row3" style="margin-top:10px"><button type="button" class="btn" data-sb="take">${esc2(t.take)}</button><button type="button" class="btn" data-sb="up">${esc2(t.up)}</button></div>
- <div class="sbth">${F.ph.map(u=>`<img src="${u}" alt="">`).join("")}</div><p class="mu" style="font-size:12px;margin:4px 0 0">${F.ph.length} ${esc2(t.ph)}</p>
- <label class="sbck"><input type="checkbox" class="sw" data-sbf="form.anon" ${F.anon?"checked":""}><span>${esc2(t.anon)}</span></label>
- <p class="sber">${esc2(S.err)}</p>
- <button type="button" class="btn pri" style="width:100%" data-sb="savestop">${esc2(t.save)}</button>
- ${S.msg?`<p class="sbok">${esc2(S.msg)}</p>`:""}
- <p class="mu" style="font-size:12px;margin:10px 0 0">${esc2(t.note)}</p></div>`;}
+function ctx(F,k){const t=T();let h=lbl(t.site)+'<div class="sbw">'+SITES.map(s=>pill(F.site===s.id,'data-sb="set:'+k+':site:'+s.id+'"',s.n)).join("")+'</div>';
+ if(F.site){h+=lbl(t.shift)+'<div class="sbw">'+[1,2,3].map(n=>pill(F.shift===n,'data-sb="set:'+k+':shift:'+n+'"',String(n))).join("")+'</div>';}
+ if(F.shift){h+=lbl(t.area)+'<div class="sbw">'+t.AR.map((n,i)=>pill(F.area===i,'data-sb="set:'+k+':area:'+i+'"',n)).join("")+'</div>';}
+ return{h:h,ok:F.site&&F.shift&&F.area!=null};}
+function viewStop(){const t=T(),F=S.form,x=ctx(F,"form");
+ let h='<div class="card"><h2 class="sh"><i>1</i>'+esc2(t.t1)+'</h2>'+x.h;
+ if(x.ok){h+=lbl(t.lt)+'<div class="sbw">'+t.LT.map((n,i)=>pill(F.lt===i,'data-sb="lt:'+i+'"',n)).join("")+'</div>';
+  if(F.lt!=null)h+=lbl(t.loc)+'<input data-sbf="form.loc" value="'+esc2(F.loc)+'" placeholder="'+esc2(LOCP[F.lt])+'">';}
+ if(x.ok&&F.lt!=null&&F.loc.trim()){const kinds=["safe","act","cond"];
+  h+=lbl(t.kind)+'<div class="sbw">'+t.K.map((k,i)=>pill(F.kind===kinds[i],'data-sb="kind:'+kinds[i]+'"',k)).join("")+'</div>';
+  if(F.kind)h+=lbl(t.cat)+'<div class="sbw">'+t.CT.map((c,i)=>pill(F.cat===i,'data-sb="cat:'+i+'"',c)).join("")+'</div>';
+  if(F.kind&&F.cat!=null){
+   h+=lbl(t.det)+'<textarea data-sbf="form.det" rows="3" placeholder="'+esc2(t.detP)+'">'+esc2(F.det)+'</textarea>'
+   +lbl(t.did)+'<div class="sbw">'+t.DD.map((c,i)=>pill(F.did.indexOf(i)>=0,'data-sb="did:'+i+'"',c)).join("")+'</div>'
+   +lbl(t.agree)+'<input data-sbf="form.agree" value="'+esc2(F.agree)+'" placeholder="'+esc2(t.agreeP)+'">'
+   +'<div class="row3" style="margin-top:10px"><button type="button" class="btn" data-sb="take">'+esc2(t.take)+'</button><button type="button" class="btn" data-sb="up">'+esc2(t.up)+'</button></div>'
+   +'<div class="sbth">'+F.ph.map(u=>'<img src="'+u+'" alt="">').join("")+'</div><p class="mu" style="font-size:12px;margin:4px 0 0">'+F.ph.length+' '+esc2(t.ph)+'</p>'
+   +'<label class="sbck"><input type="checkbox" class="sw" data-sbf="form.anon" '+(F.anon?"checked":"")+'><span>'+esc2(t.anon)+'</span></label>'
+   +'<p class="sber">'+esc2(S.err)+'</p><button type="button" class="btn pri" style="width:100%" data-sb="savestop">'+esc2(t.save)+'</button>';}}
+ if(S.msg)h+='<p class="sbok">'+esc2(S.msg)+'</p>';
+ return h+'<p class="mu" style="font-size:12px;margin:10px 0 0">'+esc2(t.note)+'</p></div>';}
 function pctOf(bb){let s=0,r=0;bb.forEach(b=>{for(const k in b.items){if(b.items[k]==="s")s++;else if(b.items[k]==="r")r++;}});return s+r?Math.round(100*s/(s+r)):null;}
-function viewBbs(){const t=T(),B=S.bbs;let s=0,r=0;for(const k in B.items){if(B.items[k]==="s")s++;else if(B.items[k]==="r")r++;}const p=s+r?Math.round(100*s/(s+r)):null;
- let cur=-1,h=`<div class="card"><h2 class="sh"><i>2</i>${esc2(t.bt)}</h2><p class="mu" style="font-size:14px;margin:6px 0 10px">${esc2(t.bd)}</p>${ctx(B,"bbs")}`;
- BHC.forEach((c,i)=>{if(c!==cur){cur=c;h+=`<p class="sbcat">${esc2(t.CT[c])}</p>`;}const v=B.items[i]||"";
-  h+=`<div class="sbb"><p>${esc2(t.BH[i])}</p><div class="sbr"><button type="button" class="${v==="s"?"gs":""}" data-sb="b:${i}:s">${esc2(t.bs)}</button><button type="button" class="${v==="r"?"gr":""}" data-sb="b:${i}:r">${esc2(t.br)}</button><button type="button" class="${v==="n"?"gn":""}" data-sb="b:${i}:n">${esc2(t.bn)}</button></div></div>`;});
- h+=`<div class="sbp"><span>${esc2(t.pct)}</span><b>${p==null?"–":p+"%"}</b></div>
- <label class="sbck"><input type="checkbox" class="sw" data-sbf="bbs.fb" ${B.fb?"checked":""}><span>${esc2(t.fb)}</span></label>
- <p class="sber">${esc2(S.err)}</p><button type="button" class="btn pri" style="width:100%" data-sb="savebbs">${esc2(t.bsave)}</button>${S.msg?`<p class="sbok">${esc2(S.msg)}</p>`:""}</div>`;
- return h;}
+function viewBbs(){const t=T(),B=S.bbs,x=ctx(B,"bbs");let s=0,r=0;for(const k in B.items){if(B.items[k]==="s")s++;else if(B.items[k]==="r")r++;}const p=s+r?Math.round(100*s/(s+r)):null;
+ let h='<div class="card"><h2 class="sh"><i>2</i>'+esc2(t.bt)+'</h2><p class="mu" style="font-size:14px;margin:6px 0 4px">'+esc2(t.bd)+'</p>'+x.h;
+ if(x.ok){const cats=AC[B.area];
+  h+=lbl(t.cat)+'<div class="sbw">'+cats.map(c=>{const ids=[];BHC.forEach((cc,i)=>{if(cc===c)ids.push(i);});const done=ids.filter(i=>B.items[i]).length;return pill(B.cat===c,'data-sb="bcat:'+c+'"',t.CT[c]+" · "+done+"/"+ids.length);}).join("")+'</div>';
+  if(B.cat!=null){h+='<p class="sbcat">'+esc2(t.CT[B.cat])+'</p>';BHC.forEach((c,i)=>{if(c!==B.cat)return;const v=B.items[i]||"";
+   h+='<div class="sbb"><p>'+esc2(t.BH[i])+'</p><div class="sbr"><button type="button" class="'+(v==="s"?"gs":"")+'" data-sb="b:'+i+':s">'+esc2(t.bs)+'</button><button type="button" class="'+(v==="r"?"gr":"")+'" data-sb="b:'+i+':r">'+esc2(t.br)+'</button><button type="button" class="'+(v==="n"?"gn":"")+'" data-sb="b:'+i+':n">'+esc2(t.bn)+'</button></div></div>';});}
+  h+='<div class="sbp"><span>'+esc2(t.pct)+'</span><b>'+(p==null?"–":p+"%")+'</b></div>'
+  +'<label class="sbck"><input type="checkbox" class="sw" data-sbf="bbs.fb" '+(B.fb?"checked":"")+'><span>'+esc2(t.fb)+'</span></label>'
+  +'<p class="sber">'+esc2(S.err)+'</p><button type="button" class="btn pri" style="width:100%" data-sb="savebbs">'+esc2(t.bsave)+'</button>';}
+ if(S.msg)h+='<p class="sbok">'+esc2(S.msg)+'</p>';
+ return h+'</div>';}
 function viewDash(){const t=T(),D=load();
  const ob=D.obs.filter(o=>siteOk(o.site)&&inPer(o.ts)),bb=D.bbs.filter(b=>siteOk(b.site)&&inPer(b.ts));
  const uns=ob.filter(o=>o.kind!=="safe"),open=D.obs.filter(o=>siteOk(o.site)&&o.st==="open");const pc=pctOf(bb);
@@ -147,7 +151,7 @@ function setF(path,val){const[a,k]=path.split(".");const o=a==="form"?S.form:S.b
 document.addEventListener("input",e=>{const f=e.target.closest("[data-sbf]");if(!f)return;const p=f.dataset.sbf;
  if(f.type==="checkbox"){setF(p,f.checked);return;}
  if(f.tagName==="SELECT"){setF(p,f.value);if(p==="form.lt")render();return;}
- setF(p,f.value);});
+ const w=!!S.form.loc.trim();setF(p,f.value);if(p==="form.loc"&&w!==!!S.form.loc.trim()){render();const el=document.querySelector('[data-sbf="form.loc"]');if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(_){}}}});
 document.addEventListener("change",e=>{const f=e.target.closest("[data-sbf]");if(f&&f.type==="checkbox")setF(f.dataset.sbf,f.checked);});
 function addPhoto(cap){const i=document.createElement("input");i.type="file";i.accept="image/*";if(cap)i.setAttribute("capture","environment");i.onchange=()=>{const f=i.files&&i.files[0];if(f){try{S.form.ph.push(URL.createObjectURL(f));}catch(e){}render();}};i.click();}
 function csv(){const t=T(),D=load(),q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
@@ -157,6 +161,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-sb]");if(!
  if(v[0]==="tab"){S.tab=v[1];S.err="";S.msg="";}
  else if(v[0]==="fs")S.fs=v[1];
  else if(v[0]==="per")S.per=+v[1];
+ else if(v[0]==="set"){const o=v[1]==="form"?S.form:S.bbs;const f=v[2];if(f==="site"){if(o.site!==v[3]){o.site=v[3];}}else{o[f]=+v[3];}if(f==="area"&&v[1]==="bbs")o.cat=null;S.err="";S.msg="";}
+ else if(v[0]==="lt"){S.form.lt=+v[1];}
+ else if(v[0]==="bcat"){S.bbs.cat=S.bbs.cat===+v[1]?null:+v[1];}
  else if(v[0]==="kind")S.form.kind=v[1];
  else if(v[0]==="cat")S.form.cat=+v[1];
  else if(v[0]==="did"){const i=+v[1],a=S.form.did,k=a.indexOf(i);if(k>=0)a.splice(k,1);else a.push(i);}
@@ -165,7 +172,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-sb]");if(!
  else if(v[0]==="b"){const i=+v[1];S.bbs.items[i]=S.bbs.items[i]===v[2]?"":v[2];}
  else if(v[0]==="savestop"){const F=S.form;
   if(!F.kind)S.err=t.eKind;else if(F.cat==null)S.err=t.eCat;else if(!F.loc.trim())S.err=t.eLoc;else if(F.kind!=="safe"&&!F.det.trim())S.err=t.eDet;
-  else{const D=load();D.n=(D.n||0)+1;const id="S"+pad(D.n,4);D.obs.push({id:id,ts:Date.now(),site:F.site,area:F.area,shift:F.shift,lt:F.lt,loc:F.loc.trim(),kind:F.kind,cat:F.cat,det:F.det.trim(),did:F.did.slice(),agree:F.agree.trim(),anon:F.anon,photos:F.ph.length,sp:0,st:F.kind==="safe"?"":"open"});save(D);S.msg=t.ok+" · "+t.folio+" "+id;S.err="";const keep={site:F.site,area:F.area,shift:F.shift};S.form=Object.assign(emptyForm(),keep);}}
+  else{const D=load();D.n=(D.n||0)+1;const id="S"+pad(D.n,4);D.obs.push({id:id,ts:Date.now(),site:F.site,area:F.area,shift:F.shift,lt:F.lt,loc:F.loc.trim(),kind:F.kind,cat:F.cat,det:F.det.trim(),did:F.did.slice(),agree:F.agree.trim(),anon:F.anon,photos:F.ph.length,sp:0,st:F.kind==="safe"?"":"open"});save(D);S.msg=t.ok+" · "+t.folio+" "+id;S.err="";const keep={site:F.site,area:F.area,shift:F.shift,lt:F.lt};S.form=Object.assign(emptyForm(),keep);}}
  else if(v[0]==="savebbs"){const B=S.bbs;if(!Object.keys(B.items).some(k=>B.items[k]))S.err=t.bE;else{const D=load();D.nb=(D.nb||0)+1;D.bbs.push({id:"B"+pad(D.nb,4),ts:Date.now(),site:B.site,area:B.area,shift:B.shift,items:Object.assign({},B.items),fb:B.fb});save(D);S.msg=t.bok;S.err="";S.bbs=Object.assign(emptyBbs(),{site:B.site,area:B.area,shift:B.shift});}}
  else if(v[0]==="close"){const D=load(),o=D.obs.find(x=>x.id===v[1]);if(o){o.st="closed";save(D);}}
  else if(v[0]==="csv"){csv();return;}

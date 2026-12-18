@@ -78,14 +78,16 @@ function siteBar(){const t=T();return `<div class="sbs">${pill(S.fs==="all","dat
 function sel(id,opts,val){return `<select data-sbf="${id}">${opts.map((o,i)=>`<option value="${o[0]}" ${String(o[0])===String(val)?"selected":""}>${esc2(o[1])}</option>`).join("")}</select>`;}
 function lbl(x){return `<p class="sbl">${esc2(x)}</p>`;}
 function ctx(F,k){const t=T();let h=lbl(t.site)+'<div class="sbw">'+SITES.map(s=>pill(F.site===s.id,'data-sb="set:'+k+':site:'+s.id+'"',s.n)).join("")+'</div>';
- if(F.site){h+=lbl(t.shift)+'<div class="sbw">'+[1,2,3].map(n=>pill(F.shift===n,'data-sb="set:'+k+':shift:'+n+'"',String(n))).join("")+'</div>';}
+ if(F.site){h+=lbl(t.shift)+'<div class="sbw">'+[1,2,3,4].map(n=>pill(F.shift===n,'data-sb="set:'+k+':shift:'+n+'"',FOL.sh(n))).join("")+'</div>';}
  if(F.shift){h+=lbl(t.area)+'<div class="sbw">'+t.AR.map((n,i)=>pill(F.area===i,'data-sb="set:'+k+':area:'+i+'"',n)).join("")+'</div>';}
  return{h:h,ok:F.site&&F.shift&&F.area!=null};}
 function viewStop(){const t=T(),F=S.form,x=ctx(F,"form");
  let h='<div class="card"><h2 class="sh"><i>1</i>'+esc2(t.t1)+'</h2>'+x.h;
- if(x.ok){h+=lbl(t.lt)+'<div class="sbw">'+t.LT.map((n,i)=>pill(F.lt===i,'data-sb="lt:'+i+'"',n)).join("")+'</div>';
+ const pk=x.ok&&FOL.pOk("stop",F.anon);
+ if(x.ok)h+=FOL.pHtml("stop",F.anon)+(pk?"":'<p class="mu" style="font-size:13px;margin:8px 0 0">'+esc2(FOL.ui().eP)+'</p>');
+ if(pk){h+=lbl(t.lt)+'<div class="sbw">'+t.LT.map((n,i)=>pill(F.lt===i,'data-sb="lt:'+i+'"',n)).join("")+'</div>';
   if(F.lt!=null)h+=lbl(t.loc)+'<input data-sbf="form.loc" value="'+esc2(F.loc)+'" placeholder="'+esc2(LOCP[F.lt])+'">';}
- if(x.ok&&F.lt!=null&&F.loc.trim()){const kinds=["safe","act","cond"];
+ if(pk&&F.lt!=null&&F.loc.trim()){const kinds=["safe","act","cond"];
   h+=lbl(t.kind)+'<div class="sbw">'+t.K.map((k,i)=>pill(F.kind===kinds[i],'data-sb="kind:'+kinds[i]+'"',k)).join("")+'</div>';
   if(F.kind)h+=lbl(t.cat)+'<div class="sbw">'+t.CT.map((c,i)=>pill(F.cat===i,'data-sb="cat:'+i+'"',c)).join("")+'</div>';
   if(F.kind&&F.cat!=null){
@@ -94,14 +96,15 @@ function viewStop(){const t=T(),F=S.form,x=ctx(F,"form");
    +lbl(t.agree)+'<input data-sbf="form.agree" value="'+esc2(F.agree)+'" placeholder="'+esc2(t.agreeP)+'">'
    +'<div class="row3" style="margin-top:10px"><button type="button" class="btn" data-sb="take">'+esc2(t.take)+'</button><button type="button" class="btn" data-sb="up">'+esc2(t.up)+'</button></div>'
    +'<div class="sbth">'+F.ph.map(p=>'<img src="'+p.u+'" alt="">').join("")+'</div><p class="mu" style="font-size:12px;margin:4px 0 0">'+F.ph.length+' '+esc2(t.ph)+'</p>'
-   +'<label class="sbck"><input type="checkbox" class="sw" data-sbf="form.anon" '+(F.anon?"checked":"")+'><span>'+esc2(t.anon)+'</span></label>'
    +'<p class="sber">'+esc2(S.err)+'</p><button type="button" class="btn pri" style="width:100%" data-sb="savestop">'+esc2(t.save)+'</button>';}}
  if(S.msg)h+='<p class="sbok">'+esc2(S.msg)+'</p>'+pdfBtn();
  return h+'<p class="mu" style="font-size:12px;margin:10px 0 0">'+esc2(t.note)+'</p></div>';}
 function pctOf(bb){let s=0,r=0;bb.forEach(b=>{for(const k in b.items){if(b.items[k]==="s")s++;else if(b.items[k]==="r")r++;}});return s+r?Math.round(100*s/(s+r)):null;}
 function viewBbs(){const t=T(),B=S.bbs,x=ctx(B,"bbs");let s=0,r=0;for(const k in B.items){if(B.items[k]==="s")s++;else if(B.items[k]==="r")r++;}const p=s+r?Math.round(100*s/(s+r)):null;
  let h='<div class="card"><h2 class="sh"><i>2</i>'+esc2(t.bt)+'</h2><p class="mu" style="font-size:14px;margin:6px 0 4px">'+esc2(t.bd)+'</p>'+x.h;
- if(x.ok){const cats=AC[B.area];
+ const pkb=x.ok&&FOL.pOk("bbs",false);
+ if(x.ok)h+=FOL.pHtml("bbs",false)+(pkb?"":'<p class="mu" style="font-size:13px;margin:8px 0 0">'+esc2(FOL.ui().eP)+'</p>');
+ if(pkb){const cats=AC[B.area];
   h+=lbl(t.cat)+'<div class="sbw">'+cats.map(c=>{const ids=[];BHC.forEach((cc,i)=>{if(cc===c)ids.push(i);});const done=ids.filter(i=>B.items[i]).length;return pill(B.cat===c,'data-sb="bcat:'+c+'"',t.CT[c]+" · "+done+"/"+ids.length);}).join("")+'</div>';
   if(B.cat!=null){h+='<p class="sbcat">'+esc2(t.CT[B.cat])+'</p>';BHC.forEach((c,i)=>{if(c!==B.cat)return;const v=B.items[i]||"";
    h+='<div class="sbb"><p>'+esc2(t.BH[i])+'</p><div class="sbr"><button type="button" class="'+(v==="s"?"gs":"")+'" data-sb="b:'+i+':s">'+esc2(t.bs)+'</button><button type="button" class="'+(v==="r"?"gr":"")+'" data-sb="b:'+i+':r">'+esc2(t.br)+'</button><button type="button" class="'+(v==="n"?"gn":"")+'" data-sb="b:'+i+':n">'+esc2(t.bn)+'</button></div></div>';});}
@@ -149,20 +152,21 @@ function view(){const t=T();
 /* ---------- acciones ---------- */
 function setF(path,val){const[a,k]=path.split(".");const o=a==="form"?S.form:S.bbs;o[k]=(k==="area"||k==="shift"||k==="lt")?+val:val;}
 document.addEventListener("input",e=>{const f=e.target.closest("[data-sbf]");if(!f)return;const p=f.dataset.sbf;
- if(f.type==="checkbox"){setF(p,f.checked);return;}
+ if(f.type==="checkbox"){setF(p,f.checked);if(p==="form.anon")render();return;}
  if(f.tagName==="SELECT"){setF(p,f.value);if(p==="form.lt")render();return;}
  const w=!!S.form.loc.trim();setF(p,f.value);if(p==="form.loc"&&w!==!!S.form.loc.trim()){render();const el=document.querySelector('[data-sbf="form.loc"]');if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length);}catch(_){}}}});
-document.addEventListener("change",e=>{const f=e.target.closest("[data-sbf]");if(f&&f.type==="checkbox")setF(f.dataset.sbf,f.checked);});
+document.addEventListener("change",e=>{const f=e.target.closest("[data-sbf]");if(f&&f.type==="checkbox"){const w=S.form.anon;setF(f.dataset.sbf,f.checked);if(f.dataset.sbf==="form.anon"&&w!==S.form.anon)render();}});
 function addPhoto(cap){const i=document.createElement("input");i.type="file";i.accept="image/*";if(cap)i.setAttribute("capture","environment");i.onchange=async()=>{const f=i.files&&i.files[0];if(f){let u=await FOL.shrink(f);if(!u){try{u=URL.createObjectURL(f);}catch(e){}}const d=new Date();S.form.ph.push({u:u,t:pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear()+" "+pad(d.getHours())+":"+pad(d.getMinutes())});render();}};i.click();}
 function csv(){const t=T(),D=load(),q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
  const rows=[["id","fecha","site","area","turno","ubicacion","tipo","categoria","detalle","estatus"]].concat(D.obs.map(o=>[o.id,fmt(o.ts),sName(o.site),T().AR[o.area],o.shift,o.loc,T().K[{safe:0,act:1,cond:2}[o.kind]],T().CT[o.cat],o.det,o.st]));
  const b=new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="stop-bbs.csv";document.body.appendChild(a);a.click();a.remove();}
 
+const pf=(m,anon)=>{const o=FOL.pGet(m);return{by:o.on.trim()||FOL.whoName(),day:o.day,crew:o.crew.trim(),on:o.on.trim(),op:o.op.trim(),pn:anon?"":o.pn.trim(),pp:anon?"":o.pp.trim(),ln:o.ln.trim(),lp:o.lp.trim(),jn:o.jn.trim(),jp:o.jp.trim()};};
 const kT=o=>({safe:0,act:1,cond:2}[o.kind]);
 function pdfBtn(){const u=FOL.ui();return S.lastF?'<button type="button" class="btn" style="width:100%;margin-top:8px" data-sb="pdf:'+S.lastF.k+':'+esc2(S.lastF.id)+'">'+esc2(u.pdf)+'</button>':"";}
 function recs(){const t=T(),D=load(),q=(FOL.Q.stop||"").trim().toLowerCase(),R=[];
- if(S.rt!=="bbs")D.obs.forEach(o=>{if(siteOk(o.site))R.push({k:"obs",r:o,ts:o.ts,f:FOL.of("STP",o),x:[t.CT[o.cat],o.loc,o.det,t.K[kT(o)],t.AR[o.area]].join(" ")});});
- if(S.rt!=="stop")D.bbs.forEach(b=>{if(siteOk(b.site))R.push({k:"bbs",r:b,ts:b.ts,f:FOL.of("BBS",b),x:[t.AR[b.area]].join(" ")});});
+ if(S.rt!=="bbs")D.obs.forEach(o=>{if(siteOk(o.site))R.push({k:"obs",r:o,ts:o.ts,f:FOL.of("STP",o),x:[t.CT[o.cat],o.loc,o.det,t.K[kT(o)],t.AR[o.area],o.on,o.pn,o.ln,o.jn,o.crew].join(" ")});});
+ if(S.rt!=="stop")D.bbs.forEach(b=>{if(siteOk(b.site))R.push({k:"bbs",r:b,ts:b.ts,f:FOL.of("BBS",b),x:[t.AR[b.area],b.on,b.pn,b.ln,b.jn,b.crew].join(" ")});});
  return R.filter(x=>!q||(x.f+" "+x.x+" "+sName(x.r.site)).toLowerCase().indexOf(q)>=0).sort((a,b)=>b.ts-a.ts);}
 function viewReg(){const t=T(),u=FOL.ui(),R=recs(),F=Math.min(R.length,30);
  let h='<div class="card"><h2 class="sh"><i>5</i>'+esc2(u.reg)+'<em>'+R.length+'</em></h2>'+siteBar()
@@ -173,18 +177,21 @@ function viewReg(){const t=T(),u=FOL.ui(),R=recs(),F=Math.min(R.length,30);
   return '<div class="sbac"><div><b style="font-family:ui-monospace,Menlo,monospace;font-size:13px">'+esc2(x.f)+'</b><p style="font-size:13px;margin:2px 0 0">'+esc2(bb?u.bbsT:t.CT[o.cat])+(st?' · '+esc2(st):'')+'</p><p class="mu" style="font-size:12px;margin:2px 0 0">'+esc2(sName(o.site))+' · '+esc2(t.AR[o.area])+(bb?'':' · '+esc2(o.loc))+' · '+fmt(o.ts)+'</p></div><button type="button" class="btn" style="min-height:40px;padding:8px 12px;font-size:14px" data-sb="pdf:'+x.k+':'+esc2(o.id)+'">'+esc2(u.pdf)+'</button></div>';}).join("");
  if(R.length>F)h+='<p class="mu" style="font-size:12px;margin:8px 0 0">'+esc2(u.shown)+' '+F+' '+esc2(u.of)+' '+R.length+'. '+esc2(u.xls)+'.</p>';
  return h+'</div>';}
+const PH=u=>[u.day,u.crew,u.obsr,u.role,u.obsd,u.role,u.lead,u.role,u.boss,u.role];
+const PV=o=>[FOL.dd(o.day,o.ts),o.crew||"",o.on||"",o.op||"",o.pn||"",o.pp||"",o.ln||"",o.lp||"",o.jn||"",o.jp||""];
 function xlsAll(){const t=T(),u=FOL.ui(),R=recs(),O=R.filter(x=>x.k==="obs").map(x=>x.r),B=R.filter(x=>x.k==="bbs").map(x=>x.r),dt=o=>new Date(o.ts);
- const sh1=[[u.folio,u.date+" / "+u.time,u.site,u.area,u.shift,u.lt,u.loc,u.kind,u.cat,u.det,u.did,u.agree,u.st,u.ph,u.by2]].concat(O.map(o=>[FOL.of("STP",o),dt(o),sName(o.site),t.AR[o.area],o.shift,t.LT[o.lt]||"",o.loc,t.K[kT(o)],t.CT[o.cat],o.det||"",(o.did||[]).map(i=>t.DD[i]).join(", "),o.agree||"",o.kind==="safe"?"":(o.st==="open"?u.opn:u.cld),o.photos||0,o.anon?u.anon:(o.by||"Demo")]));
- const sh2=[[u.folio,u.date+" / "+u.time,u.site,u.area,u.shift,t.bs,t.br,t.bn,t.pSafe,u.fb,u.by2]].concat(B.map(b=>{let s=0,r=0,n=0;for(const k in b.items){if(b.items[k]==="s")s++;else if(b.items[k]==="r")r++;else if(b.items[k]==="n")n++;}return[FOL.of("BBS",b),dt(b),sName(b.site),t.AR[b.area],b.shift,s,r,n,s+r?Math.round(100*s/(s+r))/100:"",b.fb?u.yes:u.no,b.by||"Demo"];}));
+ const sh1=[[u.folio,u.date+" / "+u.time,u.site,u.area,u.shift,u.lt,u.loc,u.kind,u.cat,u.det,u.did,u.agree,u.st,u.ph,u.by2].concat(PH(u))].concat(O.map(o=>[FOL.of("STP",o),dt(o),sName(o.site),t.AR[o.area],FOL.sh(o.shift),t.LT[o.lt]||"",o.loc,t.K[kT(o)],t.CT[o.cat],o.det||"",(o.did||[]).map(i=>t.DD[i]).join(", "),o.agree||"",o.kind==="safe"?"":(o.st==="open"?u.opn:u.cld),o.photos||0,o.anon?u.anon:(o.by||"Demo")].concat(PV(o))));
+ const sh2=[[u.folio,u.date+" / "+u.time,u.site,u.area,u.shift,t.bs,t.br,t.bn,t.pSafe,u.fb,u.by2].concat(PH(u))].concat(B.map(b=>{let s=0,r=0,n=0;for(const k in b.items){if(b.items[k]==="s")s++;else if(b.items[k]==="r")r++;else if(b.items[k]==="n")n++;}return[FOL.of("BBS",b),dt(b),sName(b.site),t.AR[b.area],FOL.sh(b.shift),s,r,n,s+r?Math.round(100*s/(s+r))/100:"",b.fb?u.yes:u.no,b.by||"Demo"].concat(PV(b));}));
  const sh3=[[u.folio,u.cat,u.beh,u.res]];B.forEach(b=>{BHC.forEach((c,i)=>{const v=b.items[i];if(v)sh3.push([FOL.of("BBS",b),t.CT[c],t.BH[i],v==="s"?t.bs:v==="r"?t.br:t.bn]);});});
  FOL.xlsx("STOP_BBS_"+FOL.ymd(Date.now()),[{n:"STOP",rows:sh1},{n:"BBS",rows:sh2},{n:"BBS "+u.items,rows:sh3}]);}
+const PR=(o,l)=>[[l.day,FOL.dd(o.day,o.ts)],[l.time,FOL.ftm(o.ts)],[l.crew,o.crew||""],[l.obsr,FOL.who2(o.on,o.op)||o.by||"Demo"],[l.obsd,o.anon?l.anon:FOL.who2(o.pn,o.pp)],[l.lead,FOL.who2(o.ln,o.lp)],[l.boss,FOL.who2(o.jn,o.jp)]];
 function pdfRec(k,id){const D=load(),pl=FOL.pdfLang(),t=TX[pl]||TX.en,l=FOL.L[pl];
  if(k==="obs"){const o=D.obs.find(x=>x.id===id);if(!o)return;const f=FOL.of("STP",o),d=new Date(o.ts);
-  FOL.pdf({folio:f,title:l.stopT,status:o.kind==="safe"?t.K[0]:(o.st==="open"?l.opn:l.cld),rows:[[l.kind,t.K[kT(o)]],[l.cat,t.CT[o.cat]],[l.site,sName(o.site)],[l.area,t.AR[o.area]],[l.shift,o.shift],[l.lt,t.LT[o.lt]||""],[l.loc,o.loc],[l.date,fmt(o.ts)+" "+pad(d.getHours())+":"+pad(d.getMinutes())],[l.did,(o.did||[]).map(i=>t.DD[i]).join(", ")],[l.by,o.anon?l.anon:(o.by||"Demo")]],
-   blocks:[[l.det,o.det||(o.kind==="safe"?t.sp[(o.sp||0)%4]:"")],[l.agree,o.agree]],photos:FOL.getPh(f),nph:o.photos||0,sign:[l.by,l.rev]});}
+  FOL.pdf({folio:f,title:l.stopT,status:o.kind==="safe"?t.K[0]:(o.st==="open"?l.opn:l.cld),rows:[[l.kind,t.K[kT(o)]],[l.cat,t.CT[o.cat]],[l.site,sName(o.site)],[l.area,t.AR[o.area]],[l.shift,FOL.sh(o.shift,pl)],[l.lt,t.LT[o.lt]||""],[l.loc,o.loc],[l.did,(o.did||[]).map(i=>t.DD[i]).join(", ")]].concat(PR(o,l)),
+   blocks:[[l.det,o.det||(o.kind==="safe"?t.sp[(o.sp||0)%4]:"")],[l.agree,o.agree]],photos:FOL.getPh(f),nph:o.photos||0,sign:[l.obsr,l.obsd,l.lead]});}
  else{const b=D.bbs.find(x=>x.id===id);if(!b)return;const f=FOL.of("BBS",b),d=new Date(b.ts),p=pctOf([b]);let first=-1;const rows=[];
   BHC.forEach((c,i)=>{const v=b.items[i];if(!v)return;rows.push([t.BH[i],v==="s"?t.bs:v==="r"?t.br:t.bn,v==="s"?[30,130,76]:v==="r"?[200,50,50]:[110,102,99],c!==first?t.CT[c]:""]);first=c;});
-  FOL.pdf({folio:f,title:l.bbsT,status:p==null?"":p+"% "+l.pct.toLowerCase(),rows:[[l.site,sName(b.site)],[l.area,t.AR[b.area]],[l.shift,b.shift],[l.date,fmt(b.ts)+" "+pad(d.getHours())+":"+pad(d.getMinutes())],[l.pct,p==null?"":p+"%"],[l.fb,b.fb?l.yes:l.no],[l.by,b.by||"Demo"]],table:{head:[l.beh,l.res],rows:rows},sign:[l.by,l.rev]});}}
+  FOL.pdf({folio:f,title:l.bbsT,status:p==null?"":p+"% "+l.pct.toLowerCase(),rows:[[l.site,sName(b.site)],[l.area,t.AR[b.area]],[l.shift,FOL.sh(b.shift,pl)],[l.pct,p==null?"":p+"%"],[l.fb,b.fb?l.yes:l.no]].concat(PR(b,l)),table:{head:[l.beh,l.res],rows:rows},sign:[l.obsr,l.obsd,l.lead]});}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sb]");if(!b)return;const v=b.dataset.sb.split(":"),t=T();
  if(v[0]==="tab"){S.tab=v[1];S.err="";S.msg="";}
  else if(v[0]==="fs")S.fs=v[1];
@@ -199,9 +206,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-sb]");if(!
  else if(v[0]==="up"){addPhoto(false);return;}
  else if(v[0]==="b"){const i=+v[1];S.bbs.items[i]=S.bbs.items[i]===v[2]?"":v[2];}
  else if(v[0]==="savestop"){const F=S.form;
-  if(!F.kind)S.err=t.eKind;else if(F.cat==null)S.err=t.eCat;else if(!F.loc.trim())S.err=t.eLoc;else if(F.kind!=="safe"&&!F.det.trim())S.err=t.eDet;
-  else{const D=load();D.n=(D.n||0)+1;const id="S"+pad(D.n,4),fo=FOL.next("STP",F.site,Date.now());D.obs.push({f:fo,by:FOL.whoName(),id:id,ts:Date.now(),site:F.site,area:F.area,shift:F.shift,lt:F.lt,loc:F.loc.trim(),kind:F.kind,cat:F.cat,det:F.det.trim(),did:F.did.slice(),agree:F.agree.trim(),anon:F.anon,photos:F.ph.length,sp:0,st:F.kind==="safe"?"":"open"});save(D);FOL.putPh(fo,F.ph.map(p=>({d:/^data:/.test(p.u)?p.u:"",t:p.t})));S.lastF={k:"obs",id:id};S.msg=t.ok+" · "+t.folio+" "+fo;S.err="";const keep={site:F.site,area:F.area,shift:F.shift,lt:F.lt};S.form=Object.assign(emptyForm(),keep);}}
- else if(v[0]==="savebbs"){const B=S.bbs;if(!Object.keys(B.items).some(k=>B.items[k]))S.err=t.bE;else{const D=load();D.nb=(D.nb||0)+1;const fo=FOL.next("BBS",B.site,Date.now());D.bbs.push({f:fo,by:FOL.whoName(),id:"B"+pad(D.nb,4),ts:Date.now(),site:B.site,area:B.area,shift:B.shift,items:Object.assign({},B.items),fb:B.fb});save(D);S.lastF={k:"bbs",id:"B"+pad(D.nb,4)};S.msg=t.bok+" · "+t.folio+" "+fo;S.err="";S.bbs=Object.assign(emptyBbs(),{site:B.site,area:B.area,shift:B.shift});}}
+  if(FOL.pErr("stop",F.anon))S.err=FOL.pErr("stop",F.anon);else if(!F.kind)S.err=t.eKind;else if(F.cat==null)S.err=t.eCat;else if(!F.loc.trim())S.err=t.eLoc;else if(F.kind!=="safe"&&!F.det.trim())S.err=t.eDet;
+  else{const D=load();D.n=(D.n||0)+1;const id="S"+pad(D.n,4),fo=FOL.next("STP",F.site,Date.now());D.obs.push(Object.assign(pf("stop",F.anon),{f:fo,id:id,ts:Date.now(),site:F.site,area:F.area,shift:F.shift,lt:F.lt,loc:F.loc.trim(),kind:F.kind,cat:F.cat,det:F.det.trim(),did:F.did.slice(),agree:F.agree.trim(),anon:F.anon,photos:F.ph.length,sp:0,st:F.kind==="safe"?"":"open"}));save(D);FOL.pReset("stop");FOL.putPh(fo,F.ph.map(p=>({d:/^data:/.test(p.u)?p.u:"",t:p.t})));S.lastF={k:"obs",id:id};S.msg=t.ok+" · "+t.folio+" "+fo;S.err="";const keep={site:F.site,area:F.area,shift:F.shift,lt:F.lt};S.form=Object.assign(emptyForm(),keep);}}
+ else if(v[0]==="savebbs"){const B=S.bbs;if(FOL.pErr("bbs",false))S.err=FOL.pErr("bbs",false);else if(!Object.keys(B.items).some(k=>B.items[k]))S.err=t.bE;else{const D=load();D.nb=(D.nb||0)+1;const fo=FOL.next("BBS",B.site,Date.now());D.bbs.push(Object.assign(pf("bbs",false),{f:fo,id:"B"+pad(D.nb,4),ts:Date.now(),site:B.site,area:B.area,shift:B.shift,items:Object.assign({},B.items),fb:B.fb}));save(D);FOL.pReset("bbs");S.lastF={k:"bbs",id:"B"+pad(D.nb,4)};S.msg=t.bok+" · "+t.folio+" "+fo;S.err="";S.bbs=Object.assign(emptyBbs(),{site:B.site,area:B.area,shift:B.shift});}}
  else if(v[0]==="close"){const D=load(),o=D.obs.find(x=>x.id===v[1]);if(o){o.st="closed";save(D);}}
  else if(v[0]==="xls"){xlsAll();return;}
  else if(v[0]==="pdf"){pdfRec(v[1],v[2]);return;}

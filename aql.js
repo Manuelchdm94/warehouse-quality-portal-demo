@@ -150,18 +150,23 @@ function aqLpnView(m){const P=LP[m],c=P.CUR,A=AQ[m],N=c.items.length,ok=c.items.
   <div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="font-weight:600">Photo (required)</span>`)}${sb("L:"+m+":aqev"+k)}</div>${(it.ph||[]).length?`<img src="${it.ph[0]}" alt="" style="display:block;width:100%;max-height:300px;object-fit:contain;margin-top:8px;border-radius:10px;border:1px solid var(--bd)">`:""}`:""}
   ${open?aqRowForm(m,c,k):`<div class="row3" style="margin-top:6px"><button type="button" class="btn ${it.st==="ok"?"":"pri"}" style="padding:6px 12px" data-aq="edit" data-m="${m}" data-k="${k}">${it.st==="ok"?_t(424,"Capture again"):it.tried?_t(425,"Retry"):_t(426,"Capture")}</button></div>`}</div>`;}).join("")}${_t(427,`</div>
  <div class="card" id="aqend"><h2 class="sh"><i>✍</i>Signature</h2><p class="mu" style="margin:6px 0 4px;font-size:13px">`)}${left?_t(428,"Missing  ")+left+_t(429,"  row(s) to capture."):tried?tried+_t(430,"  row(s) with differences: each needs a reason and a photo. You can retry them before signing."):_t(431,"All captured.")}${_t(432,`</p>
- <label class="lb">Name of the inspector</label><input data-aqin="name" data-m="`)}${m}${_t(433,`" autocapitalize="words" placeholder="E.g. Alex Morgan" value="`)}${esc(c.signDraft||"")}">
+ <label class="lb">Name of the inspector</label><input data-aqin="name" data-m="`)}${m}${_t(433,`" autocapitalize="words" placeholder="E.g. Alex Morgan" value="`)}${esc(c.signDraft||"")}">${aqShiftPick(m,c)}
  <div class="row3" style="margin-top:10px"><button type="button" class="btn dk full" data-aq="fin" data-m="${m}${_t(434,`">Sign and finish LPN</button></div></div>`)}`;}
 
 /* ---- análisis: Pareto y tasa semanal ---- */
 function aqSessAll(m){return LP[m].S.filter(s=>s.aq&&s.status!=="proceso"&&s.sign);}
 const aqTurno=t=>{const h=new Date(t).getHours();return h>=6&&h<14?_t(435,"1st shift (6-14)"):h>=14&&h<22?_t(436,"2nd shift (14-22)"):_t(437,"3rd shift (22-6)");};
+const aqShNum=t=>{const h=new Date(t).getHours();return h>=6&&h<14?1:h>=14&&h<22?2:3;};
+const aqTurnoS=s=>{if(s.sh===4)return window.FOL?FOL.ui().mx:"Mixed";if(s.sh>=1&&s.sh<=3)return[_t(435,"1st shift (6-14)"),_t(436,"2nd shift (14-22)"),_t(437,"3rd shift (22-6)")][s.sh-1];const a=aqTurno(s.at),b=aqTurno(s.done||s.at);return a===b?a:(window.FOL?FOL.ui().mx:"Mixed");};
+function aqShiftPick(m,c){const u=window.FOL?FOL.ui():{shift:"Shift",mx:"Mixed"},cur=c.sh!=null?c.sh:aqShNum(Date.now());
+ return '<label class="lb">'+esc(u.shift)+'</label><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">'+[1,2,3,4].map(n=>'<button type="button" class="btn'+(cur===n?" pri":"")+'" style="padding:8px 14px;min-height:40px" data-aqsh="'+n+'" data-m="'+m+'">'+(n===4?esc(u.mx):n)+'</button>').join("")+'</div>';}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-aqsh]");if(!b)return;const m=b.dataset.m;if(!LP[m]||!LP[m].CUR)return;LP[m].CUR.sh=+b.dataset.aqsh;lpSave(m);render();});
 const aqWk=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;};
 function aqBars(tt,map,lim){const a=[...map.entries()].sort((x,y)=>y[1]-x[1]).slice(0,lim||8),tot=[...map.values()].reduce((x,y)=>x+y,0),mx=a.length?a[0][1]:1;let c=0;
  return `<div class="card"><h2 class="sh"><i>▮</i>${tt}</h2>${a.length?a.map(e=>{c+=e[1];return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(e[0])}</span><b>${e[1]} · ${Math.round(c/tot*100)}%</b></div><div style="background:var(--bd);border-radius:6px;height:8px"><div style="background:var(--ac);width:${Math.round(e[1]/mx*100)}%;height:8px;border-radius:6px"></div></div></div>`;}).join(""):_t(438,'<p class="mu" style="margin:6px 0 0;font-size:13px">No differences recorded.</p>')}</div>`;}
 function aqAnView(m){const S=aqSessAll(m),by={rs:new Map(),g:new Map(),op:new Map(),tu:new Map()},wk=new Map();let T=0,D=0;
  S.forEach(s=>{const w=aqWk(s.done||s.at).getTime(),e=wk.get(w)||{l:0,r:0,d:0};e.l++;
-  s.items.forEach(i=>{T++;e.r++;if(i.st!=="ok"){D++;e.d++;const k=(i.rs||"No reason");by.rs.set(k,(by.rs.get(k)||0)+1);by.g.set(i.g,(by.g.get(i.g)||0)+1);const o=s.sign.name;by.op.set(o,(by.op.get(o)||0)+1);const tu=aqTurno(s.done||s.at);by.tu.set(tu,(by.tu.get(tu)||0)+1);}});wk.set(w,e);});
+  s.items.forEach(i=>{T++;e.r++;if(i.st!=="ok"){D++;e.d++;const k=(i.rs||"No reason");by.rs.set(k,(by.rs.get(k)||0)+1);by.g.set(i.g,(by.g.get(i.g)||0)+1);const o=s.sign.name;by.op.set(o,(by.op.get(o)||0)+1);const tu=aqTurnoS(s);by.tu.set(tu,(by.tu.get(tu)||0)+1);}});wk.set(w,e);});
  const ws=[...wk.entries()].sort((a,b)=>b[0]-a[0]).slice(0,8),fd=t=>new Date(t).toLocaleDateString(_t(163,"en-US"),{day:"2-digit",month:"2-digit"});
  return `${_t(440,`<div class="card"><h2 class="sh"><i>★</i>Difference analysis</h2><p class="mu" style="margin:6px 0 0;font-size:14px">`)}${S.length}${_t(441,`  LPNs inspected ·  `)}${T}${_t(442,`  rows · <b>`)}${D}${_t(443,`</b> with differences`)}${T?" ("+Math.round(D/T*1000)/10+"%)":""}.</p></div>
  ${aqBars(_t(444,"By error type"),new Map([...by.rs].map(e=>[_ts(e[0]),e[1]])))}${aqBars(_t(445,"By code"),by.g,6)}${aqBars(_t(446,"By shift"),by.tu)}${aqBars(_t(447,"By inspector"),by.op)}${_t(448,`
@@ -238,7 +243,7 @@ function aqFinish(m){const P=LP[m],c=P.CUR,left=aqPending(c),nm=String(c.signDra
  if(nm.split(" ").filter(x=>x.length>1).length<2){toast(_t(497,"Type your first and last name to sign."));const e=document.querySelector('[data-aqin="name"]');if(e)e.focus();return;}
  const bad=c.items.filter(i=>i.st!=="ok"),nf=bad.filter(i=>!i.rs||!(i.ph||[]).length).length;
  if(nf){toast(_t(498,"Each difference needs a reason and a photo (")+nf+(nf>1?_t(998,"  missing"):_t(997,"  missing"))+").");return;}
- const go=()=>{c.items.forEach(i=>{if(i.st!=="ok"){i.st="dif";i.note=(i.full||i.why||_t(500,"No match"))+_t(501,"  · Reason:  ")+i.rs;}});c.sign={name:nm,at:Date.now()};c.status=c.items.some(i=>i.st!=="ok")?"dif":"ok";c.done=Date.now();lpSave(m);gstInc(m);render();window.scrollTo(0,0);setTimeout(()=>aqCheckEsc(m),300);};
+ const go=()=>{c.items.forEach(i=>{if(i.st!=="ok"){i.st="dif";i.note=(i.full||i.why||_t(500,"No match"))+_t(501,"  · Reason:  ")+i.rs;}});if(c.sh==null)c.sh=aqShNum(Date.now());c.sign={name:nm,at:Date.now()};c.status=c.items.some(i=>i.st!=="ok")?"dif":"ok";c.done=Date.now();lpSave(m);gstInc(m);render();window.scrollTo(0,0);setTimeout(()=>aqCheckEsc(m),300);};
  if(bad.length)dlg({title:_t(502,"Sign with pending items"),body:bad.length+_t(503,"  row(s) will remain as a difference. Sign and finish the LPN?"),buttons:[{t:_t(504,"Review")},{t:_t(505,"Sign anyway"),cls:"dg",fn:go}]});else go();}
 function aqPlanBack(m){const P=LP[m];if(P.CUR){lpSave(m);P.CUR=null;lpSave(m);}AQ[m].open=true;AQ[m].pick="";AQ[m].ed=-1;render();window.scrollTo(0,0);}
 

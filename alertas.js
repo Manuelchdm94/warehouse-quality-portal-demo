@@ -73,7 +73,7 @@ function seed(){const r=rng(1218),pick=a=>a[Math.floor(r()*a.length)],L=[],hot=[
 function load(){let d=LS.get(KEY,null);if(!d||!d.al){d=seed();LS.set(KEY,d);}return d;}
 function save(d){LS.set(KEY,d);}
 /* ---------- estado ---------- */
-const emptyF=()=>({site:null,fam:null,cls:null,mode:null,oth:"",sev:1,est:0,lt:null,lf:["","",""],det:"",act:"",ph:[],x:{}});
+const emptyF=()=>({site:null,sh:null,fam:null,cls:null,mode:null,oth:"",sev:1,est:0,lt:null,lf:["","",""],det:"",act:"",ph:[],x:{}});
 const S={tab:"new",fs:"all",flt:"o",f:emptyF(),err:"",msg:"",last:null};
 const siteOk=s=>S.fs==="all"||s===S.fs;
 const dueOf=a=>a.ts+SLA[a.sev]*DAY;
@@ -92,7 +92,8 @@ function extra(F,t){const c=F.cls,m=F.mode;let h="";
 function viewNew(){const t=T(),F=S.f;
  let h='<div class="card"><h2 class="sh"><i>1</i>'+esc2(t.t1)+'</h2><p class="aqfo">AQ-'+pad((load().n||0)+1,4)+'</p>'
  +lbl(t.site)+'<div class="aqw">'+SITES.map(s=>pill(F.site===s.id,'data-aq="site:'+s.id+'"',s.n)).join("")+'</div>';
- if(F.site)h+=lbl(t.fam)+'<div class="aqw">'+t.FA.map((n,i)=>pill(F.fam===i,'data-aq="fam:'+i+'"',n)).join("")+'</div>';
+ if(F.site)h+=lbl(FOL.ui().shift)+'<div class="aqw">'+[1,2,3,4].map(n=>pill(F.sh===n,'data-aq="sh:'+n+'"',FOL.sh(n))).join("")+'</div>';
+ if(F.site&&F.sh)h+=FOL.pHtml("alq")+lbl(t.fam)+'<div class="aqw">'+t.FA.map((n,i)=>pill(F.fam===i,'data-aq="fam:'+i+'"',n)).join("")+'</div>';
  if(F.fam!=null)h+=lbl(t.cls)+'<div class="aqw">'+FAMC[F.fam].map(c=>pill(F.cls===c,'data-aq="cls:'+c+'"',t.CL[c])).join("")+'</div>';
  if(F.cls!=null){const ms=[];MODES.forEach((m,i)=>{if(m[0]===F.cls)ms.push(i);});
   h+=lbl(t.mode)+'<div class="aqw">'+ms.map(i=>pill(F.mode===i,'data-aq="mode:'+i+'"',t.MD[i])).join("")+pill(F.mode===-1,'data-aq="mode:-1"',t.oth)+'</div>';
@@ -117,13 +118,13 @@ function viewNew(){const t=T(),F=S.f;
  return h+'<p class="mu" style="font-size:12px;margin:10px 0 0">'+esc2(t.note)+'</p></div>';}
 function card(a,t,adv){const od=a.st<3&&Date.now()>dueOf(a);
  return `<div class="aqac"><div class="aqh"><b>${esc2(FOL.of("ALQ",a))} · ${esc2(a.mode>=0?t.MD[a.mode]:(a.oth||t.oth))}</b><span class="aqbd s${a.sev}">${esc2(t.SV[a.sev])}</span></div>
- <p class="mu" style="font-size:12px;margin:2px 0 0">${esc2(t.CL[a.cls])} · ${esc2(sName(a.site))} · ${esc2(a.loc)} · ${fmt(a.ts)}</p>
+ <p class="mu" style="font-size:12px;margin:2px 0 0">${esc2(t.CL[a.cls])} · ${esc2(a.on?a.on+(a.op?" ("+a.op+")":"")+" · ":"")}${esc2(sName(a.site))}${a.sh?" · "+esc2(FOL.ui().shift)+" "+esc2(FOL.sh(a.sh)):""} · ${esc2(a.loc)} · ${esc2(FOL.dd(a.day,a.ts))}</p>
  ${a.est?`<p style="font-size:12px;margin:2px 0 0">${esc2(t.ES[a.est])}</p>`:""}
  ${stepper(a.st,t)}
  ${a.st<3?`<div class="aqrow"><span class="aqbd ${od?"s2":"s0"}">${esc2(od?t.over:t.due+" "+fmt(dueOf(a)))}</span><button type="button" class="btn" style="min-height:40px;padding:8px 12px;font-size:14px" data-aq="pdf:${esc2(a.id)}">${esc2(FOL.ui().pdf)}</button><button type="button" class="btn" style="min-height:40px;padding:8px 12px;font-size:14px" data-aq="adv:${esc2(a.id)}">${esc2(t.adv)}</button></div>`:`<div class="aqrow" style="justify-content:flex-end"><button type="button" class="btn" style="min-height:40px;padding:8px 12px;font-size:14px" data-aq="pdf:${esc2(a.id)}">${esc2(FOL.ui().pdf)}</button></div>`}</div>`;}
 const nmOf=(a,t)=>a.mode>=0?t.MD[a.mode]:(a.oth||t.oth);
 function listAl(){const t=T(),D=load(),q=(FOL.Q.alq||"").trim().toLowerCase();let L=D.al.filter(a=>siteOk(a.site));if(S.flt==="o")L=L.filter(a=>a.st<3);
- if(q)L=L.filter(a=>[FOL.of("ALQ",a),a.loc,nmOf(a,t),t.CL[a.cls],a.det,a.act,sName(a.site)].join(" ").toLowerCase().indexOf(q)>=0);return L.sort((a,b)=>b.ts-a.ts);}
+ if(q)L=L.filter(a=>[FOL.of("ALQ",a),a.loc,nmOf(a,t),t.CL[a.cls],a.det,a.act,sName(a.site),a.on,a.op].join(" ").toLowerCase().indexOf(q)>=0);return L.sort((a,b)=>b.ts-a.ts);}
 function viewList(){const t=T(),u=FOL.ui(),L=listAl();
  return `<div class="card"><h2 class="sh"><i>2</i>${esc2(t.t2)}<em>${L.length}</em></h2>${siteBar()}<div class="aqw" style="margin-top:6px">${pill(S.flt==="o",'data-aq="flt:o"',t.fo)}${pill(S.flt==="a",'data-aq="flt:a"',t.fa)}</div>
  <div class="aqrow" style="margin-top:10px"><input data-fq="alq" value="${esc2(FOL.Q.alq||"")}" placeholder="${esc2(u.srch)}" style="flex:1"><button type="button" class="btn" style="min-height:44px;padding:8px 12px;font-size:14px" data-aq="xls">${esc2(u.xls)} (${L.length})</button></div>
@@ -163,21 +164,22 @@ function csv(){const t=T(),D=load(),q=v=>'"'+String(v==null?"":v).replace(/"/g,'
  const b=new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="alertas-calidad.csv";document.body.appendChild(a);a.click();a.remove();}
 function xlsAl(){const t=T(),u=FOL.ui(),L=S.tab==="list"?listAl():load().al.filter(a=>siteOk(a.site)).sort((a,b)=>b.ts-a.ts);
  const ex=a=>{const x=a.x||{},o=[];if(x.v!==undefined&&x.v!=="")o.push((RANGE[a.mode]?RANGE[a.mode][2]+": ":"")+x.v);if(x.as)o.push(t.asset+": "+x.as);if(x.code)o.push(t.code+": "+x.code);if(x.lot)o.push(t.lot+": "+x.lot);if(x.qty)o.push(t.qty+": "+x.qty);if(x.eco)o.push(t.unit+": "+x.eco);if(x.line)o.push(t.line+": "+x.line);return o.join(" | ");};
- const rows=[[u.folio,u.date+" / "+u.time,u.site,u.fam,u.cls,u.mode,u.sev,u.prod,u.loc,"Datos",u.det,u.act,u.stage,u.due,u.closed,u.ph,u.by2]].concat(L.map(a=>{const fam=FAMC.findIndex(g=>g.indexOf(a.cls)>=0);return[FOL.of("ALQ",a),new Date(a.ts),sName(a.site),t.FA[fam],t.CL[a.cls],nmOf(a,t),t.SV[a.sev],t.ES[a.est]||"",a.loc,ex(a),a.det||"",a.act||"",t.ST[a.st],new Date(dueOf(a)),a.cl?new Date(a.cl):"",a.ph||0,a.by||"Demo"];}));
- rows[0][9]={es:"Datos adicionales",en:"Extra data",de:"Zusatzdaten",pt:"Dados adicionais",fr:"Données supplémentaires",zh:"附加数据"}[FOL.lang()];
+ const rows=[[u.folio,u.date+" / "+u.time,u.site,u.shift,u.fam,u.cls,u.mode,u.sev,u.prod,u.loc,"Datos",u.det,u.act,u.stage,u.due,u.closed,u.ph,u.by2,u.day,u.role]].concat(L.map(a=>{const fam=FAMC.findIndex(g=>g.indexOf(a.cls)>=0);return[FOL.of("ALQ",a),new Date(a.ts),sName(a.site),FOL.sh(a.sh),t.FA[fam],t.CL[a.cls],nmOf(a,t),t.SV[a.sev],t.ES[a.est]||"",a.loc,ex(a),a.det||"",a.act||"",t.ST[a.st],new Date(dueOf(a)),a.cl?new Date(a.cl):"",a.ph||0,a.by||"Demo",FOL.dd(a.day,a.ts),a.op||""];}));
+ rows[0][10]={es:"Datos adicionales",en:"Extra data",de:"Zusatzdaten",pt:"Dados adicionais",fr:"Données supplémentaires",zh:"附加数据"}[FOL.lang()];
  FOL.xlsx("Alertas_calidad_"+FOL.ymd(Date.now()),[{n:t.title,rows:rows}]);}
 function pdfAl(id){const D=load(),a=D.al.find(x=>x.id===id);if(!a)return;const pl=FOL.pdfLang(),t=TX[pl]||TX.en,l=FOL.L[pl],f=FOL.of("ALQ",a),x=a.x||{},fam=FAMC.findIndex(g=>g.indexOf(a.cls)>=0),rows=[];
  rows.push([l.cls,t.CL[a.cls]],[l.mode,nmOf(a,t)],[l.sev,t.SV[a.sev]]);if(a.est)rows.push([l.prod,t.ES[a.est]]);
- rows.push([l.site,sName(a.site)],[l.loc,a.loc],[l.date,fmt(a.ts)+" "+pad(new Date(a.ts).getHours())+":"+pad(new Date(a.ts).getMinutes())]);
+ rows.push([l.site,sName(a.site)],[l.shift,FOL.sh(a.sh,pl)],[l.loc,a.loc],[l.day,FOL.dd(a.day,a.ts)],[l.time,FOL.ftm(a.ts)]);
  if(x.v!==undefined&&x.v!==""&&RANGE[a.mode])rows.push([t.val,x.v+" "+RANGE[a.mode][2]+" ("+t.rg+" "+RANGE[a.mode][0]+"-"+RANGE[a.mode][1]+")"]);
  if(x.as)rows.push([t.asset,x.as]);if(x.code)rows.push([t.code,x.code]);if(x.lot)rows.push([t.lot,x.lot]);if(x.qty)rows.push([t.qty,x.qty]);if(x.eco)rows.push([t.unit,x.eco]);if(x.line)rows.push([t.line,x.line]);
- rows.push([l.stage,t.ST[a.st]],[l.due,fmt(dueOf(a))]);if(a.cl)rows.push([l.closed,fmt(a.cl)]);rows.push([l.by,a.by||"Demo"],[l.notify,t.NT[fam]||""]);
- FOL.pdf({folio:f,title:l.alqT,status:t.ST[a.st],rows:rows,blocks:[[l.det,a.det],[l.act,a.act]],photos:FOL.getPh(f),nph:a.ph||0,sign:[l.by,l.rev]});}
+ rows.push([l.stage,t.ST[a.st]],[l.due,fmt(dueOf(a))]);if(a.cl)rows.push([l.closed,fmt(a.cl)]);rows.push([l.rpt,FOL.who2(a.on,a.op)||a.by||"Demo"],[l.notify,t.NT[fam]||""]);
+ FOL.pdf({folio:f,title:l.alqT,status:t.ST[a.st],rows:rows,blocks:[[l.det,a.det],[l.act,a.act]],photos:FOL.getPh(f),nph:a.ph||0,sign:[l.rpt,l.rev]});}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-aq]");if(!b)return;const v=b.dataset.aq.split(":"),t=T(),F=S.f;
  if(v[0]==="tab"){S.tab=v[1];S.err="";S.msg="";}
  else if(v[0]==="fs")S.fs=v[1];
  else if(v[0]==="flt")S.flt=v[1];
  else if(v[0]==="site"){F.site=v[1];S.msg="";}
+ else if(v[0]==="sh"){F.sh=+v[1];S.msg="";}
  else if(v[0]==="fam"){F.fam=+v[1];F.cls=null;F.mode=null;F.x={};S.err="";}
  else if(v[0]==="cls"){F.cls=+v[1];F.mode=null;F.x={};S.err="";}
  else if(v[0]==="mode"){const m=+v[1];F.mode=m;F.x={};if(m>=0){F.sev=MODES[m][1];F.est=MODES[m][2];}S.err="";}
@@ -188,14 +190,14 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-aq]");if(!
  else if(v[0]==="take"){addPhoto(true);return;}
  else if(v[0]==="up"){addPhoto(false);return;}
  else if(v[0]==="save"){const n=F.lt===0?3:1;
-  if(F.cls==null)S.err=t.eCls;else if(F.mode==null)S.err=t.eMode;else if(F.mode===-1&&!F.oth.trim())S.err=t.eOth;
+  if(FOL.pErr("alq"))S.err=FOL.pErr("alq");else if(F.cls==null)S.err=t.eCls;else if(F.mode==null)S.err=t.eMode;else if(F.mode===-1&&!F.oth.trim())S.err=t.eOth;
   else if(F.cls===5&&RANGE[F.mode]&&isNaN(parseFloat(F.x.v)))S.err=t.eV;
   else if(F.cls===6&&!(F.x.as||"").trim())S.err=t.eF;else if(F.cls===3&&!((F.x.code||"").trim()&&(F.x.lot||"").trim()))S.err=t.eF;else if(F.cls===9&&!((F.x.eco||"").trim()))S.err=t.eF;
   else if(F.lf.slice(0,n).some(x=>!String(x).trim()))S.err=t.eLoc;
   else if(F.sev===2&&F.ph.length===0)S.err=t.ePh;
   else{const D=load();D.n=(D.n||0)+1;const id="AQ-"+pad(D.n,4),fo=FOL.next("ALQ",F.site,Date.now()),loc=locStr(F.lt,F.lf.map(x=>String(x).trim()));
-   D.al.push({id:id,ts:Date.now(),site:F.site,cls:F.cls,mode:F.mode,oth:F.oth.trim(),sev:F.sev,est:F.est,lt:F.lt,loc:loc,det:F.det.trim(),act:F.act.trim(),ph:F.ph.length,st:0,cl:0,x:Object.assign({},F.x),f:fo,by:FOL.whoName()});save(D);FOL.putPh(fo,F.ph.map(p=>({d:/^data:/.test(p.u)?p.u:"",t:p.t})));S.lastId=id;
-   S.last={lt:F.lt,lf:F.lf.slice(),loc:loc};S.msg=t.ok+" · "+FOL.ui().folio+" "+fo;S.err="";S.f=Object.assign(emptyF(),{site:F.site});}}
+   D.al.push({id:id,ts:Date.now(),site:F.site,cls:F.cls,mode:F.mode,oth:F.oth.trim(),sev:F.sev,est:F.est,lt:F.lt,loc:loc,det:F.det.trim(),act:F.act.trim(),ph:F.ph.length,st:0,cl:0,x:Object.assign({},F.x),f:fo,sh:F.sh,day:FOL.pGet("alq").day,on:FOL.pGet("alq").on.trim(),op:FOL.pGet("alq").op.trim(),by:FOL.pGet("alq").on.trim()||FOL.whoName()});save(D);FOL.putPh(fo,F.ph.map(p=>({d:/^data:/.test(p.u)?p.u:"",t:p.t})));S.lastId=id;
+   S.last={lt:F.lt,lf:F.lf.slice(),loc:loc};FOL.pReset("alq");S.msg=t.ok+" · "+FOL.ui().folio+" "+fo;S.err="";S.f=Object.assign(emptyF(),{site:F.site,sh:F.sh});}}
  else if(v[0]==="adv"){const D=load(),a=D.al.find(x=>x.id===v[1]);if(a&&a.st<3){a.st++;if(a.st===3)a.cl=Date.now();save(D);}}
  else if(v[0]==="xls"){xlsAl();return;}
  else if(v[0]==="pdf"){pdfAl(v[1]);return;}

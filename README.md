@@ -78,3 +78,7 @@ Entrada con nombre + código personal. Firebase (Auth anónima + Firestore con r
 - **Trafisegurín** (cono con chaleco, casco, botas y lentes) reemplaza a Segurín en voz, preguntas, frases y mini-escenas. Se eliminó la tarjeta de manos / lengua de señas.
 - **Team: EHS - QA - Inv. mgmt - Whse Ops** (`capac.js`): 4 guías que se turnan (Trafisegurín, Búho Auditor, Cíclico, Andy), temas, mini quiz con números de NOM, escena entre áreas y voz del dispositivo. Patito Quality fue retirado.
 - **WMS BY Analizar lotes / WMS PrIME Analizar lotes** (`wms.js`): versión web de los dos macros de Excel. Sube el reporte, usa datos de apoyo ficticios o sube tu Excel con MasterData, Plantas y CodigoPlanta; todo corre en el dispositivo.
+
+- **Seguridad: STOP y BBS** (`stopbbs.js`): tarjeta STOP, lista de comportamientos BBS, tablero por site (Site A, B, C y Ext. A1), acciones abiertas con cierre, reconocimientos y descarga CSV. Datos de ejemplo ficticios que se guardan solo en el dispositivo (localStorage).
+
+- **Botón flotante** (`fab.js`): círculo arrastrable estilo AssistiveTouch de iPhone. Se pega al borde y al tocarlo abre un panel con Inicio, Atrás, Adelante, Arriba, STOP y Más. Guarda su posición en el dispositivo.

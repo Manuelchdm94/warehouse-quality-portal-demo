@@ -384,7 +384,7 @@ function render(){
  try{LS.set("wq:ui",{emp:ME.emp,tab:TAB,ts:Date.now()});}catch(e){}
  $("#tabs").innerHTML=BAR.map(t=>`<button type="button" class="tab ${t===act?"on":""}" data-tab="${t}"><svg viewBox="0 0 24 24">${IC[t]}</svg>${TNAME[t]}${t==="more"&&np?`<span class="pb">${np}</span>`:""}</button>`).join("");
  $("#who").textContent=initials(ME);
- const V={home:viewHome,rcv:()=>lpView("rcv"),sur:()=>lpView("sur"),val:viewVal,insp:viewInsp,dash:viewDash,pend:viewPend,hist:viewHist,more:viewMore,perfil:viewPerfil,admin:viewAdmin,l3d:viewL3d,seg:(typeof viewSeg==="function"?viewSeg:()=>""),wms:(typeof viewWms==="function"?viewWms:()=>"")};
+ const V={home:viewHome,rcv:()=>lpView("rcv"),sur:()=>lpView("sur"),val:viewVal,insp:viewInsp,dash:viewDash,pend:viewPend,hist:viewHist,more:viewMore,perfil:viewPerfil,admin:viewAdmin,l3d:viewL3d,seg:(typeof viewSeg==="function"?viewSeg:()=>""),wms:(typeof viewWms==="function"?viewWms:()=>""),stop:(typeof viewStop==="function"?viewStop:()=>"")};
  const back=MORE.includes(TAB)?`${_t(259,`<button type="button" class="back" data-tab="more">‹ More</button>`)}`:"";
  $("#app").innerHTML=(TAB==="home"?"":back+`<h1 class="lt">${TNAME[TAB]}</h1>`)+V[TAB]()+FOOT;
  if(TAB==="rcv"||TAB==="sur"||TAB==="insp")warmOcr();if(typeof firstHelp==="function")setTimeout(firstHelp,250);}

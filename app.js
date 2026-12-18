@@ -122,7 +122,7 @@ function histList(){
  return ms.map((m,i)=>{const a=g[m].sort((x,y)=>folNum(y)-folNum(x)||y.upd-x.upd),pe=a.filter(r=>r.status==="pendiente").length;
   return `<details class="mes" ${i===0||q?"open":""}><summary><span>${mesName(m)}</span><small>${a.length}${_t(86,`  record`)}${_pl(a.length,"e")}${pe?" · "+pe+_t(1031," pend."):""}</small></summary>${a.map(item).join("")}<div class="row3"><button type="button" class="btn full" data-a="expm" data-id="${m}${_t(87,`">Export backup of  `)}${mesName(m)}</button></div></details>`;}).join("");
 }
-function viewHistMaq(){return `${_t(88,`<div class="card"><h2 class="sh"><i>▤</i>Rework records by month</h2>`)}${STORE_OK?"":_t(89,'<p style="color:var(--r);font-size:13px">This browser does not allow saving data. Export a backup before leaving.</p>')}${_t(90,`
+function viewHistMaq(){return `${_t(88,`<div class="card"><h2 class="sh"><i>▤</i>Maquila records by month</h2>`)}${STORE_OK?"":_t(89,'<p style="color:var(--r);font-size:13px">This browser does not allow saving data. Export a backup before leaving.</p>')}${_t(90,`
  <input id="hq" placeholder="Search record, code or product" value="`)}${esc(HQ)}${_t(91,`" style="margin:6px 0 4px">
  <div class="row3"><button type="button" class="btn" data-a="expall">Export all</button><label class="btn" for="imp">Import backup</label></div></div><div id="hl">`)}${histList()}</div>`;}
 
@@ -155,8 +155,8 @@ document.addEventListener("click",e=>{
  else if(a==="open")load(id);
  else if(a==="pdfrec"){const r=REC.find(x=>x.id===id);if(r)runPdf(r.data);}
  else if(a==="del")delGuard(id);
- else if(a==="expm")exportRecs(REC.filter(r=>r.mes===id),"Rework_records_"+id+".json");
- else if(a==="expall")exportRecs(REC,"Rework_records_backup_"+today()+".json");
+ else if(a==="expm")exportRecs(REC.filter(r=>r.mes===id),"Maquila_records_"+id+".json");
+ else if(a==="expall")exportRecs(REC,"Maquila_records_backup_"+today()+".json");
 });
 $("#imp").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
  try{const j=JSON.parse(await f.text()),arr=Array.isArray(j)?j:j.records;let n=0;
@@ -317,7 +317,7 @@ const saveUsers=()=>LS.set("wq:users",USERS);
 const U={get(k,d){return ME&&!ME.guest?LS.get("wq:u"+ME.emp+":"+k,d):LS.get("wq:ug:"+k,d);},set(k,v){if(ME&&!ME.guest){const r=LS.set("wq:u"+ME.emp+":"+k,v);cloudSoon();if(typeof teamSoon==="function")teamSoon();return r;}return LS.set("wq:ug:"+k,v);}};
 const GLYPH='<svg viewBox="0 0 24 24"><g class="lp"><rect x="4.5" y="10" width="6" height="5" rx=".6"/><rect x="11.5" y="10" width="6" height="5" rx=".6"/><rect x="8" y="5.5" width="6" height="4.5" rx=".6"/><path d="M3 16h18v2.2H3zM5 18.2v2.3M12 18.2v2.3M19 18.2v2.3"/></g><circle class="bk" cx="18.2" cy="6" r="4.4"/><path class="ck" d="M16.2 6l1.5 1.5 2.8-3"/></svg>';
 const IC={insp:'<path d="M9 4h6l1 2h3v14H5V6h3z"/><path d="M9 13l2 2 4-4"/>',pend:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',hist:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',val:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>',rcv:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',perfil:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.4 7-5.4s6.2 1.8 7 5.4"/>',home:'<path d="M4 11l8-7 8 7v9H5z"/><path d="M10 20v-6h4v6"/>',sur:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',dash:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="4" rx="1.5"/><rect x="13" y="10" width="7" height="10" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/>',more:'<circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18" cy="12" r="1.4"/>'};
-const TNAME={home:_t(212,"Home"),rcv:_t(213,"Receiving"),sur:_t(214,"Picking"),val:_t(215,"Validation"),insp:_t(216,"Rework"),dash:_t(217,"Dashboards"),pend:_t(218,"Pending"),hist:_t(219,"History"),more:_t(220,"More"),perfil:_t(221,"Profile"),admin:_t(222,"Admin"),l3d:_t(223,"3D Layout")};
+const TNAME={home:_t(212,"Home"),rcv:_t(213,"Receiving"),sur:_t(214,"Picking"),val:_t(215,"Validation"),insp:_t(216,"Maquila"),dash:_t(217,"Dashboards"),pend:_t(218,"Pending"),hist:_t(219,"History"),more:_t(220,"More"),perfil:_t(221,"Profile"),admin:_t(222,"Admin"),l3d:_t(223,"3D Layout")};
 const initials=u=>((u.nombre||_t(30,"?"))[0]+((u.apellido||"")[0]||"")).toUpperCase();
 const titleCase=s=>s.trim().replace(/\s+/g," ").toLowerCase().replace(/(^|[\s'-])([a-záéíóúüñ])/g,(m,a,b)=>a+b.toUpperCase());
 const NAME_RE=/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ' .-]{2,40}$/;
@@ -518,7 +518,7 @@ function viewAdminCard(){
  return `<div class="card"><h2 class="sh">Administrator</h2><p class="mu" style="margin:6px 0 8px;font-size:13px">Only for the app owner. The first time, create your code (minimum 6 characters); afterwards use it to enter.</p><input data-ad-in type="password" autocomplete="off" placeholder="Admin code" value="${esc(ADM.code||"")}"><button type="button" class="btn" style="width:100%;margin-top:10px" data-ad="login">Enter</button></div>`;}
 
 /* ---- atención y duplicados (administrador) ---- */
-const MN={rcv:_t(213,"Receiving"),sur:_t(214,"Picking"),insp:_t(216,"Rework")};
+const MN={rcv:_t(213,"Receiving"),sur:_t(214,"Picking"),insp:_t(216,"Maquila")};
 function admAtt(){const E=[],mk=ADM.marks||{},arr=v=>Array.isArray(v)?v:Object.values(v||{});
  (ADM.list||[]).forEach(x=>{const j=x.j,a=j.acct||{},who=((a.nombre||"")+" "+(a.apellido||"")).trim()||("No.  "+x.emp),src="u"+x.emp,at=j.att||{};
   [["rcv",j.rcvs],["sur",j.surs]].forEach(([m,v])=>arr(v).forEach(s=>{if(s&&s.id&&s.lpn)E.push({who,src,m,k:s.lpn,id:s.id,st:s.status,ok:(s.items||[]).filter(i=>i.st==="ok").length,n:(s.items||[]).length,u:s.upd||s.at||0,w:(at[s.id]||{}).wn||0,a:(at[s.id]||{}).att?1:0});}));
@@ -677,7 +677,7 @@ function makePdf(S){
  const fb=(x,y,w,h,t,o)=>{box(x,y,w,h,t,o);if(!String(t||"").trim())na(x,y,w,h);};
  d.setDrawColor(0);d.setLineWidth(.2);
  d.setFillColor(0,0,0);d.rect(L,10,W,14,"F");d.setTextColor(255);d.setFont("helvetica","bold");d.setFontSize(12);
- d.text("Inline inspection and sampling form",148.5,16,{align:"center"});d.text("Rework Inspection",148.5,21,{align:"center"});
+ d.text("Inline inspection and sampling form",148.5,16,{align:"center"});d.text("Maquila Inspection",148.5,21,{align:"center"});
  d.addImage(LOGO,"PNG",250,10,37,14);
  const runs=[];S.lots.forEach((l,i)=>{if(!used(l)){const r=runs[runs.length-1];if(r&&r[1]===i-1)r[1]=i;else runs.push([i,i]);}});
  const G=[128,128,128],g=[190,190,190],H=5.5,X0=130,CW=31.4,RH=5.1;

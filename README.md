@@ -1,6 +1,6 @@
 # Logistics Control · Demo
 
-A mobile-first Progressive Web App (PWA) that supports quality checks in a warehouse: **receiving**, **picking**, **ERP vs WMS inventory validation**, **rework inspection** and **dashboards**. It runs entirely in the browser: no backend, no accounts, no data leaves the device.
+A mobile-first Progressive Web App (PWA) that supports quality checks in a warehouse: **receiving**, **picking**, **ERP vs WMS inventory validation**, **maquila inspection** and **dashboards**. It runs entirely in the browser: no backend, no accounts, no data leaves the device.
 
 > **This is a demo build with fictitious data.** Company names, logos, products, codes, lots and the 3D layout are invented. It is a prototype, not a production system.
 
@@ -18,7 +18,7 @@ English (default), Spanish, German, Portuguese and French. Use the 🌐 button i
 |---|---|
 | **Receiving / Picking** | Load a WMS Excel export, build LPNs (pallets), draw an AQL General II sample, check each pallet against the file by photo (OCR + barcode) or typing, flag differences with a reason and photo, sign, export a PDF report and Excel. |
 | **Validation** | Compare an ERP inventory file against a WMS file by SKU, lot, plant and storage location; map WMS statuses; get a list of differences (missing, quantity, status) and download the detail. |
-| **Rework** | Inline inspection form: sample size and Ac/Re are calculated automatically from the lot quantity (ANSI Z1.4, AQL General II), defect criteria, disposition and a printable PDF. |
+| **Maquila** | Inline inspection form: sample size and Ac/Re are calculated automatically from the lot quantity (ANSI Z1.4, AQL General II), defect criteria, disposition and a printable PDF. |
 | **Dashboards** | Upload any Excel/CSV, build charts (bars, line, pie, table) with a visual builder or a SQL-like query, export PDF/Excel. |
 | **3D layout** | Interactive WebGL walkthrough of a fictitious receiving and inspection area. |
 
@@ -84,3 +84,8 @@ Entrada con nombre + código personal. Firebase (Auth anónima + Firestore con r
 - **Botón flotante** (`fab.js`): círculo arrastrable estilo AssistiveTouch de iPhone. Se pega al borde y al tocarlo abre un panel con Inicio, Atrás, Adelante, Arriba, STOP y Más. Guarda su posición en el dispositivo.
 
 - **Alertas de calidad** (`alertas.js`): captura por pasos que se van desplegando (site, familia, clasificación, modo de falla, severidad y estatus, ubicación estructurada, detalle y fotos), ciclo abierta/en revisión/contención/cerrada con vencimiento, tablero con reincidencia por ubicación y CSV. La tarjeta STOP y la lista BBS también se despliegan por pasos.
+
+- **Acceso con Face ID o huella** (`bio.js`): opcional para usuarios con cuenta. Usa WebAuthn (passkeys) del propio dispositivo; la cara o la huella no salen del dispositivo. La sesión se sigue revisando contra el servidor de acceso.
+- La sección antes llamada Retrabajo ahora se llama **Maquila** en todos los idiomas.
+
+- **Folios, PDF y Excel** (`folio.js`): cada alerta de calidad, tarjeta STOP y sesión BBS recibe un folio `TIPO-SITE-AAMMDD-0001-XX` (ALQ, STP, BBS; XX = iniciales de quien registra; los visitantes usan VI y los datos de ejemplo DM). Cada registro se descarga en PDF con el folio como nombre de archivo (con fotos y líneas de firma). Las listas se descargan en `.xlsx` real, con filtros. STOP y BBS tienen la pestaña **Registros** con buscador. El consecutivo es por dispositivo; el código de usuario evita repeticiones entre celulares. Las bibliotecas jsPDF y SheetJS van incluidas (`jspdf.umd.min.js`, `xlsx.full.min.js`) para que funcionen sin conexión.

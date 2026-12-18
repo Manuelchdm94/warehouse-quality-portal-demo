@@ -9,7 +9,7 @@ let ATT={};
 function attLoad(){ATT=U.get("att",{});if(!ATT||typeof ATT!=="object"||Array.isArray(ATT))ATT={};}
 function attSave(){U.set("att",ATT);cloudSoon();gPush();}
 function attList(){const a=[];Object.keys(LP).forEach(m=>LP[m].S.filter(s=>s.lpn&&s.status==="proceso").forEach(s=>a.push({id:s.id,m,t:LCFG[m].name+" · LPN "+lpFmt(s.lpn)})));
- REC.filter(r=>r.status==="pendiente").forEach(r=>a.push({id:r.id,m:"insp",t:_t(870,"Rework · record ")+r.folio}));return a;}
+ REC.filter(r=>r.status==="pendiente").forEach(r=>a.push({id:r.id,m:"insp",t:_t(870,"Maquila · record ")+r.folio}));return a;}
 const attIs=id=>!!(ATT[id]&&ATT[id].att);
 const attBadge=id=>attIs(id)?_t(871,'<span class="bd" style="background:var(--erb);color:var(--er)">⚠ Attention</span>'):(ATT[id]&&ATT[id].wn?_t(872,'<span class="bd pend">notice ')+ATT[id].wn+_t(873,' of 2</span>'):'');
 function attGate(m,go){
@@ -63,9 +63,9 @@ function resumeItem(){
  const hasDraft=!!(S&&(S.codigo||S.lots.some(l=>used(l))));
  const a=[];
  lpProc().slice(0,1).forEach(x=>a.push({t:LCFG[x.m].name+" · LPN "+lpFmt(x.s.lpn),s:x.s.items.filter(i=>i.st==="ok").length+_t(363," of ")+x.s.items.length+" verificados",go:x.m,m:x.m,id:x.s.id}));
- if(hasDraft)a.push({t:_t(870,"Rework · record ")+(S.folio||_t(892,"no ID")),s:(S.codigo||_t(78,"No code"))+_t(893," · draft"),go:"insp"});
+ if(hasDraft)a.push({t:_t(870,"Maquila · record ")+(S.folio||_t(892,"no ID")),s:(S.codigo||_t(78,"No code"))+_t(893," · draft"),go:"insp"});
  return a[0]||null;}
-const TILES=[["rcv",_t(213,"Receiving"),_t(894,"Validates LPNs, codes and lots against the Excel")],["sur",_t(214,"Picking"),_t(895,"Validates picked items against the Excel")],["val",_t(215,"Validation"),_t(896,"Compares ERP against WMS inventory")],["insp",_t(216,"Rework"),_t(897,"Inline inspection form with PDF")],["l3d",_t(992,"Layout 3D"),_t(898,"Walk through the warehouse area")],["dash",_t(217,"Dashboards"),_t(899,"Extract insights from your files")],["pend",_t(218,"Pending"),_t(900,"What you left unfinished")],["hist",_t(219,"History"),_t(901,"All your processes")],["perfil",_t(221,"Profile"),_t(902,"Theme, data and demo reset")]];
+const TILES=[["rcv",_t(213,"Receiving"),_t(894,"Validates LPNs, codes and lots against the Excel")],["sur",_t(214,"Picking"),_t(895,"Validates picked items against the Excel")],["val",_t(215,"Validation"),_t(896,"Compares ERP against WMS inventory")],["insp",_t(216,"Maquila"),_t(897,"Inline inspection form with PDF")],["l3d",_t(992,"Layout 3D"),_t(898,"Walk through the warehouse area")],["dash",_t(217,"Dashboards"),_t(899,"Extract insights from your files")],["pend",_t(218,"Pending"),_t(900,"What you left unfinished")],["hist",_t(219,"History"),_t(901,"All your processes")],["perfil",_t(221,"Profile"),_t(902,"Theme, data and demo reset")]];
 function tileSub(k){
  if(k==="rcv"||k==="sur"){const p=LP[k],n=p.S.filter(s=>s.lpn&&s.status==="proceso").length,t=p.S.filter(s=>s.lpn).length;return t?t+" LPN"+(n?" · "+n+_t(701," in progress"):""):(p.X?_t(904,"Excel loaded"):_t(905,"Upload your Excel and start"));}
  if(k==="val")return VAL.res?(VAL.res.D.length?VAL.res.D.length+_t(185," differences"):_t(131,"All OK")):_t(896,"Compares ERP against WMS inventory");
@@ -101,7 +101,7 @@ const lpCard=(m,s,ac)=>{const ok=s.items.filter(i=>i.st==="ok").length,bd=s.stat
  <div class="ac"><button type="button" class="btn ${s.status==="proceso"?"pri":""}" data-pgo="${m}:${s.id}">${s.status==="proceso"?_t(374,"Continue"):_t(80,"Open")}</button>${s.status==="proceso"?"":`<button type="button" class="btn" data-lr="pdf1" data-m="${m}" data-id="${s.id}">PDF</button>`}<button type="button" class="btn dg" data-ldel="${m}:${s.id}${_t(82,`">Delete</button></div></div>`)}`;};
 function viewPend(){teamPullSoon();const lp=lpProc(),na=attList().filter(x=>attIs(x.id)).length;
  return `${teamCard()}${na?`${_t(931,`<div class="vbanner no" style="margin-bottom:12px;font-weight:600">⚠ `)}${na}${_t(932,` process(es) unfinished with attention. A supervisor can see them. Finish them or report if they will not be finished.</div>`)}`:""}${lp.length?`<div class="card"><h2 class="sh"><i>${lp.length}${_t(933,`</i>LPNs in progress</h2><p style="margin:0;color:var(--mu);font-size:13px">Receiving and Picking with rows left to verify.</p>`)}${lp.map(x=>lpCard(x.m,x.s)).join("")}</div>`:""}${viewPendMaq()}`;}
-const HFS=[["all",_t(934,"All")],["rcv",_t(213,"Receiving")],["sur",_t(214,"Picking")],["val",_t(215,"Validation")],["insp",_t(216,"Rework")],["dash",_t(217,"Dashboards")]];
+const HFS=[["all",_t(934,"All")],["rcv",_t(213,"Receiving")],["sur",_t(214,"Picking")],["val",_t(215,"Validation")],["insp",_t(216,"Maquila")],["dash",_t(217,"Dashboards")]];
 function logCard(h){const bd=h.st==="ok"?'<span class="bd ok">OK</span>':h.st==="dif"?_t(930,'<span class="bd" style="background:var(--erb);color:var(--er)">differences</span>'):'';
  return `<div class="item"><div class="h"><b>${esc(h.t)}</b>${bd}<span style="margin-left:auto;color:var(--mu);font-size:13px">${esc(fdate(h.at))}</span></div><p>${esc(h.s||"")}</p><div class="ac"><button type="button" class="btn dg" data-hdel="${h.id}${_t(82,`">Delete</button></div></div>`)}`;}
 const dshCard=d=>`<div class="item"><div class="h"><b>${esc(d.name)}${_t(935,`</b><span class="bd">saved dashboard</span><span style="margin-left:auto;color:var(--mu);font-size:13px">`)}${esc(fdate(d.upd))}</span></div><p>${d.w.length}${_t(936,` blocks. Filled when you upload the file.</p><div class="ac"><button type="button" class="btn pri" data-ds="open" data-id="`)}${d.id}${_t(937,`">Open</button><button type="button" class="btn dg" data-ds="rm" data-id="`)}${d.id}${_t(82,`">Delete</button></div></div>`)}`;
@@ -167,7 +167,7 @@ const teamUrl=id=>cloudCfg()+"/wq_team"+(id?"/"+id:"")+".json";
 const teamWho=()=>({emp:ME.emp,n:(ME.nombre+" "+(ME.apellido||"")).trim()});
 const teamStrip=o=>JSON.parse(JSON.stringify(o,(k,v)=>typeof v==="string"&&v.indexOf("data:")===0?"":v));
 function teamMine(){const a=[];
- REC.filter(r=>r.status==="pendiente").forEach(r=>a.push({id:r.id,k:"insp",t:_t(870,"Rework · record ")+r.folio,s:((r.data&&r.data.codigo)||"")+((r.data&&r.data.desc)?" · "+r.data.desc:""),upd:r.upd||0,rec:r}));
+ REC.filter(r=>r.status==="pendiente").forEach(r=>a.push({id:r.id,k:"insp",t:_t(870,"Maquila · record ")+r.folio,s:((r.data&&r.data.codigo)||"")+((r.data&&r.data.desc)?" · "+r.data.desc:""),upd:r.upd||0,rec:r}));
  Object.keys(LP).forEach(m=>LP[m].S.filter(s=>s.lpn&&s.status==="proceso").forEach(s=>{const ok=(s.items||[]).filter(i=>i.st==="ok").length;a.push({id:s.id,k:"lp",m,t:LCFG[m].name+" · LPN "+lpFmt(s.lpn),s:ok+_t(363," of ")+(s.items||[]).length+_t(409," rows OK"),upd:s.upd||s.at||0,ses:s});}));
  return a;}
 function teamSoon(){if(!ME||ME.guest||!cloudCfg())return;clearTimeout(TMR);TMR=setTimeout(teamSync,3000);}
